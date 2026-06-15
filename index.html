@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Từ Điển Tử Vi Đẩu Số</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f8f7f4;
+    --bg2: #ffffff;
+    --bg3: #f0ede8;
+    --text: #1a1a1a;
+    --text2: #555550;
+    --text3: #888880;
+    --border: #e0ddd8;
+    --border2: #c8c5c0;
+    --purple: #534AB7;
+    --purple-bg: #EEEDFE;
+    --purple-text: #3C3489;
+    --teal: #0F6E56;
+    --teal-bg: #E1F5EE;
+    --teal-text: #085041;
+    --amber: #854F0B;
+    --amber-bg: #FAEEDA;
+    --amber-text: #633806;
+    --red: #A32D2D;
+    --red-bg: #FCEBEB;
+    --red-text: #791F1F;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a18;
+      --bg2: #242422;
+      --bg3: #2e2e2c;
+      --text: #e8e6e0;
+      --text2: #aaa89e;
+      --text3: #706e66;
+      --border: #3a3a38;
+      --border2: #4e4e4c;
+      --purple-bg: #26215C;
+      --purple-text: #CECBF6;
+      --teal-bg: #04342C;
+      --teal-text: #9FE1CB;
+      --amber-bg: #412402;
+      --amber-text: #FAC775;
+      --red-bg: #501313;
+      --red-text: #F7C1C1;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .logo { font-size: 18px; font-weight: 600; white-space: nowrap; }
+  .logo span { color: var(--purple); }
+  .search-wrap { flex: 1; min-width: 200px; position: relative; }
+  .search-wrap input {
+    width: 100%;
+    padding: 9px 14px 9px 38px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    background: var(--bg3);
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .search-wrap input:focus { border-color: var(--purple); }
+  .search-icon {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--text3); font-size: 15px; pointer-events: none;
+  }
+  .count-badge {
+    font-size: 13px; color: var(--text3); white-space: nowrap;
+  }
+
+  /* ── Filters ── */
+  .filter-bar {
+    max-width: 1100px;
+    margin: 1rem auto;
+    padding: 0 1.5rem;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .filter-label { font-size: 12px; color: var(--text3); margin-right: 2px; }
+  .chip {
+    padding: 5px 14px;
+    border-radius: 99px;
+    font-size: 13px;
+    border: 1px solid var(--border2);
+    cursor: pointer;
+    background: var(--bg2);
+    color: var(--text2);
+    transition: all .15s;
+    user-select: none;
+  }
+  .chip:hover { border-color: var(--purple); color: var(--purple); }
+  .chip.active { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+
+  /* ── Grid ── */
+  .main { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem 3rem; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem;
+    cursor: pointer;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .card:hover { border-color: var(--border2); box-shadow: var(--shadow); }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+  .star-name { font-size: 16px; font-weight: 600; }
+  .star-zh { font-size: 13px; color: var(--text3); font-weight: 400; margin-left: 4px; }
+  .badge {
+    font-size: 11px; padding: 3px 10px; border-radius: 99px;
+    font-weight: 500; white-space: nowrap; flex-shrink: 0;
+  }
+  .badge-cat { font-size: 12px; color: var(--text3); margin-bottom: 5px; }
+  .card-desc { font-size: 13px; color: var(--text2); line-height: 1.55; }
+
+  .badge-cat-tag {
+    display: inline-block;
+    font-size: 11px; padding: 2px 8px; border-radius: 4px;
+    margin-right: 4px; margin-bottom: 4px;
+    border: 1px solid var(--border);
+    color: var(--text3);
+  }
+
+  /* Colors */
+  .cat { color: var(--text3); font-size: 12px; margin-bottom: 4px; }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.45);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg2);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    width: min(640px, 100%);
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 1.5rem;
+  }
+  .modal-head {
+    display: flex; justify-content: space-between;
+    align-items: flex-start; margin-bottom: 1.1rem;
+  }
+  .modal-title { font-size: 22px; font-weight: 600; }
+  .modal-zh { font-size: 16px; color: var(--text3); margin-left: 6px; font-weight: 400; }
+  .modal-sub { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+  .close-btn {
+    background: none; border: none; cursor: pointer;
+    font-size: 22px; color: var(--text3); line-height: 1;
+    padding: 2px 6px; border-radius: 4px; transition: background .15s;
+  }
+  .close-btn:hover { background: var(--bg3); }
+
+  .section { margin-bottom: 1.2rem; }
+  .section-label {
+    font-size: 11px; font-weight: 600; letter-spacing: .07em;
+    text-transform: uppercase; color: var(--text3); margin-bottom: 8px;
+  }
+  .section-val { font-size: 14px; color: var(--text); line-height: 1.65; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+
+  .cung-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px; margin-top: 4px;
+  }
+  .cung-item {
+    background: var(--bg3);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+  }
+  .cung-name { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .cung-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+  .tohop-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .tohop-tag {
+    background: var(--bg3); border-radius: var(--radius-sm);
+    padding: 5px 12px; font-size: 12px; color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  /* Empty */
+  .empty {
+    grid-column: 1/-1; text-align: center;
+    color: var(--text3); padding: 4rem;
+    font-size: 15px;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* ── Hướng dẫn thêm sao ── */
+  .guide-box {
+    background: var(--teal-bg);
+    border: 1px solid var(--teal);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    font-size: 13px;
+    color: var(--teal-text);
+    margin-bottom: 1.25rem;
+    line-height: 1.6;
+  }
+  .guide-box summary { font-weight: 600; cursor: pointer; }
+  .guide-box code {
+    background: rgba(0,0,0,.08); border-radius: 3px;
+    padding: 1px 5px; font-family: monospace; font-size: 12px;
+  }
+  .guide-box pre {
+    background: rgba(0,0,0,.06);
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-top: 8px;
+    overflow-x: auto;
+    font-family: monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">Từ Điển <span>Tử Vi</span> Đẩu Số</div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input id="q" type="text" placeholder="Tìm sao... (ví dụ: Tử Vi, 天機, hung)">
+    </div>
+    <div class="count-badge" id="count"></div>
+  </div>
+</header>
+
+<div class="filter-bar">
+  <span class="filter-label">Loại:</span>
+  <div id="filter-loai" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+  <div class="sep"></div>
+  <span class="filter-label">Tính chất:</span>
+  <div id="filter-tinh" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+</div>
+
+<div class="main">
+  <details class="guide-box">
+    <summary>📖 Hướng dẫn: cách thêm sao mới vào từ điển</summary>
+    <div style="margin-top:10px">
+      Mở file HTML này bằng Notepad / VS Code. Tìm dòng <code>const STARS = [</code> và thêm một object theo cấu trúc sau (sao chép khối bên dưới và điền vào):
+      <pre>{
+  name: "Tên sao",       // Tên tiếng Việt
+  zh: "漢字",             // Tên Hán tự
+  loai: "Chính tinh",   // Chính tinh | Phụ tinh | Tứ hóa | Sát tinh | Linh tinh
+  tinh: "Cát",          // Cát | Hung | Trung tính
+  desc: "Ý nghĩa cơ bản của sao này...",
+  cungs: [
+    { name: "Mệnh/Thân", d: "Ảnh hưởng khi ở cung mệnh hoặc thân" },
+    { name: "Tài bạch",  d: "Ảnh hưởng khi ở cung tài bạch" },
+  ],
+  tohop: [
+    "Tên sao A + Tên sao B: Ý nghĩa tổ hợp",
+    "Tên sao A + Tên sao C: Ý nghĩa khác",
+  ]
+},</pre>
+      Lưu file rồi mở lại bằng trình duyệt là xong. Không cần cài thêm gì.
+    </div>
+  </details>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="overlay" onclick="handleOverlayClick(event)">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// DỮ LIỆU — THÊM SAO MỚI VÀO ĐÂY
+// ═══════════════════════════════════════════════════════
+const STARS = [
+  {
+    name:"Tử Vi", zh:"紫微", loai:"Chính tinh", tinh:"Cát",
+    desc:"Ngôi sao chủ mệnh, tượng trưng quyền uy, địa vị và phúc lộc. Người có Tử Vi thường có khí chất lãnh đạo, được kính trọng. Đây là sao đứng đầu nhóm Bắc Đẩu.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Phú quý, quyền uy, dễ thành công lớn"},
+      {name:"Tài bạch",   d:"Giàu có, tài lộc dồi dào"},
+      {name:"Quan lộc",   d:"Thăng tiến nhanh, địa vị cao"},
+      {name:"Phụ mẫu",   d:"Cha mẹ quyền quý, gia đình nề nếp"},
+      {name:"Điền trạch", d:"Bất động sản tốt, nhà cửa khang trang"},
+    ],
+    tohop:["Tử Vi + Thiên Phủ: Đế vương cách, phú quý song toàn","Tử Vi + Tham Lang: Tình duyên phức tạp, đào hoa","Tử Vi + Phá Quân: Chí khí mạnh, hay thay đổi"]
+  },
+  {
+    name:"Thiên Cơ", zh:"天機", loai:"Chính tinh", tinh:"Cát",
+    desc:"Sao trí tuệ, mưu lược, biến hóa. Người có Thiên Cơ thông minh, nhạy bén, giỏi tính toán nhưng hay suy nghĩ quá nhiều, dễ thay đổi kế hoạch.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Thông minh, khéo léo, hay thay đổi"},
+      {name:"Quan lộc",   d:"Giỏi lập kế hoạch, phù hợp tư vấn và chiến lược"},
+      {name:"Huynh đệ",  d:"Anh chị em thông minh, quan hệ khá tốt"},
+      {name:"Thiên di",  d:"Di chuyển nhiều, cơ hội đến từ nơi xa"},
+    ],
+    tohop:["Thiên Cơ + Thái Âm: Thông minh và tình cảm cao","Thiên Cơ + Cự Môn: Miệng lưỡi sắc bén, tài hùng biện","Thiên Cơ + Lương: Mưu lược lão luyện, già đời"]
+  },
+  {
+    name:"Thái Dương", zh:"太陽", loai:"Chính tinh", tinh:"Cát",
+    desc:"Sao mặt trời, tượng trưng phụ quyền, danh tiếng, quan lộc. Sáng khi đắc địa (các cung từ Dần đến Mùi), mờ khi thất địa. Ảnh hưởng mạnh đến phụ quyền và sự nghiệp.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Hào phóng, uy tín, thích được chú ý và công nhận"},
+      {name:"Quan lộc",   d:"Thăng tiến nhờ uy tín, dễ nổi tiếng"},
+      {name:"Phụ mẫu",   d:"Cha mạnh mẽ, có ảnh hưởng lớn đến cuộc đời"},
+      {name:"Điền trạch", d:"Nhà hướng sáng, tài sản tốt"},
+    ],
+    tohop:["Thái Dương + Thái Âm: Cân bằng âm dương, hôn nhân hài hòa","Thái Dương + Cự Môn: Nhiều lời nói, dễ tranh luận","Thái Dương + Thiên Lương: Thanh liêm, làm công tác từ thiện"]
+  },
+  {
+    name:"Vũ Khúc", zh:"武曲", loai:"Chính tinh", tinh:"Cát",
+    desc:"Sao tài lộc, ý chí mạnh mẽ. Người có Vũ Khúc quyết đoán, cứng rắn, giỏi kinh doanh nhưng đôi khi thiếu mềm mại trong tình cảm, dễ cô đơn về mặt tâm hồn.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Cương nghị, độc lập, tự lập sự nghiệp từ đầu"},
+      {name:"Tài bạch",   d:"Giỏi kiếm tiền, tài chính vững chắc bền lâu"},
+      {name:"Quan lộc",   d:"Kiên định, leo thang sự nghiệp bền bỉ"},
+      {name:"Phu thê",   d:"Hôn nhân có thể chậm hoặc khắc, ít lãng mạn"},
+    ],
+    tohop:["Vũ Khúc + Thiên Phủ: Đại phú cách","Vũ Khúc + Phá Quân: Quyết liệt, dễ rủi ro tài chính","Vũ Khúc + Thất Sát: Gan dạ, hợp nghề võ binh"]
+  },
+  {
+    name:"Thiên Đồng", zh:"天同", loai:"Chính tinh", tinh:"Cát",
+    desc:"Sao phúc đức, bình an, hưởng thụ. Người có Thiên Đồng hiền lành, được yêu quý, cuộc đời thường an nhàn hơn là phấn đấu vất vả. Phúc lộc tự đến.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Hưởng phúc, ít cạnh tranh, tính tình hiền lành"},
+      {name:"Phúc đức",  d:"Phúc lộc sâu dày, tâm hồn bình an thư thái"},
+      {name:"Phu thê",   d:"Hôn nhân êm ả, bạn đời hiền lành"},
+      {name:"Tử tức",   d:"Con cái ngoan ngoãn, gia đình hòa thuận"},
+    ],
+    tohop:["Thiên Đồng + Thái Âm: Cực tốt, phúc thọ đủ đầy","Thiên Đồng + Cự Môn: Miệng lưỡi dễ gây rắc rối"]
+  },
+  {
+    name:"Liêm Trinh", zh:"廉貞", loai:"Chính tinh", tinh:"Trung tính",
+    desc:"Sao đa tính cách — vừa là sao quan lộc, vừa là sao tình duyên, vừa tiềm ẩn tai họa. Đắc địa: tài năng, uy quyền. Thất địa: tai nạn, tù tội. Kết quả phụ thuộc nhiều vào sao đồng cung.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Tài năng nhưng phức tạp, dễ gặp trắc trở"},
+      {name:"Quan lộc",   d:"Thăng tiến có nhưng lắm thị phi"},
+      {name:"Tật ách",   d:"Dễ phẫu thuật, tai nạn cần chú ý"},
+      {name:"Tài bạch",  d:"Tiền đến rồi đi, khó giữ tiền lâu dài"},
+    ],
+    tohop:["Liêm Trinh + Thiên Phủ: Quyền uy, giỏi quản lý tài sản","Liêm Trinh + Tham Lang: Đào hoa mạnh, tình duyên phức tạp","Liêm Trinh + Phá Quân: Dễ gặp tai ương, cần phòng tránh"]
+  },
+  {
+    name:"Thiên Phủ", zh:"天府", loai:"Chính tinh", tinh:"Cát",
+    desc:"Sao kho tàng, bảo tồn, sự ổn định. Người có Thiên Phủ thường giàu có, thận trọng, giỏi quản lý tài sản và giữ gìn gia nghiệp. Là sao đứng đầu nhóm Nam Đẩu.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Giàu có, bảo thủ tốt, giỏi tích lũy của cải"},
+      {name:"Tài bạch",   d:"Tài sản vững bền, không dễ mất tiền"},
+      {name:"Điền trạch", d:"Nhiều bất động sản, gia sản dồi dào"},
+      {name:"Phúc đức",  d:"Phúc hậu, cuộc đời ổn định an bình"},
+    ],
+    tohop:["Thiên Phủ + Tử Vi: Đế vương cách, tột đỉnh phú quý","Thiên Phủ + Vũ Khúc: Đại phú cách, giàu bền lâu"]
+  },
+  {
+    name:"Thái Âm", zh:"太陰", loai:"Chính tinh", tinh:"Cát",
+    desc:"Sao mặt trăng, tượng trưng mẫu quyền, tình cảm, của cải ẩn. Nhạy cảm, sáng tạo, yêu gia đình. Đắc địa ở ban đêm hoặc các cung từ Thân đến Sửu. Ảnh hưởng mạnh đến người mẹ.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Tình cảm phong phú, nhạy cảm, thẩm mỹ tốt"},
+      {name:"Tài bạch",   d:"Tài lộc ẩn, có tiết kiệm, tài sản bất động sản"},
+      {name:"Phụ mẫu",   d:"Mẹ hiền, ảnh hưởng của mẹ rất lớn"},
+      {name:"Phu thê",   d:"Bạn đời dịu dàng, hôn nhân tình cảm sâu sắc"},
+    ],
+    tohop:["Thái Âm + Thái Dương: Cân bằng âm dương lý tưởng","Thái Âm + Thiên Đồng: Phúc thọ song toàn","Thái Âm + Thiên Cơ: Trí tuệ cảm xúc cao"]
+  },
+  {
+    name:"Tham Lang", zh:"貪狼", loai:"Chính tinh", tinh:"Trung tính",
+    desc:"Sao dục vọng, đào hoa, đa tài. Người có Tham Lang hấp dẫn, ham học nhiều thứ, đào hoa mạnh. Có thể sa vào tửu sắc nếu không tự chủ. Kết hợp với Hóa Lộc thì phát tài.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Đào hoa, đa tài, ham vui hưởng lạc"},
+      {name:"Phu thê",   d:"Tình duyên phức tạp, có thể có nhiều mối"},
+      {name:"Phúc đức",  d:"Hưởng lạc, thích nghệ thuật và ăn uống"},
+      {name:"Tật ách",   d:"Dễ nghiện ngập, cần tiết chế ham muốn"},
+    ],
+    tohop:["Tham Lang + Liêm Trinh: Đào hoa mạnh nhất","Tham Lang + Tử Vi: Tình cảm phức tạp, lãng mạn","Tham Lang + Hóa Lộc: Phát tài nhờ giao tiếp rộng"]
+  },
+  {
+    name:"Cự Môn", zh:"巨門", loai:"Chính tinh", tinh:"Trung tính",
+    desc:"Sao miệng lưỡi, thị phi, tranh luận. Người có Cự Môn ăn nói giỏi, sắc bén. Hợp nghề diễn thuyết, pháp luật, giảng dạy. Nhưng dễ gây tranh cãi, mang tiếng thị phi.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Miệng lưỡi sắc sảo, hay gặp thị phi"},
+      {name:"Quan lộc",   d:"Nghề liên quan ngôn ngữ, luật pháp, ngoại giao"},
+      {name:"Huynh đệ",  d:"Anh chị em hay cãi vã nhau"},
+      {name:"Điền trạch", d:"Chuyển nhà nhiều, không an cư lâu dài"},
+    ],
+    tohop:["Cự Môn + Thái Dương: Tài hùng biện xuất sắc","Cự Môn + Thiên Cơ: Tính toán miệng lưỡi, khéo thuyết phục","Cự Môn + Thiên Đồng: Miệng nói nhưng tâm lành"]
+  },
+  {
+    name:"Thiên Tướng", zh:"天相", loai:"Chính tinh", tinh:"Cát",
+    desc:"Sao ấn thụ, trợ lý, hành chính. Người có Thiên Tướng thường giỏi hỗ trợ, quản lý hành chính, đáng tin cậy, hưởng phúc từ việc giúp đỡ người khác.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Đáng tin, giỏi phụ tá, được quý nhân giúp đỡ"},
+      {name:"Quan lộc",   d:"Phù hợp hành chính, văn phòng, quản lý"},
+      {name:"Tài bạch",  d:"Tài lộc có nhưng ít đột biến, bền vững"},
+      {name:"Phu thê",   d:"Bạn đời tốt bụng, đáng tin cậy"},
+    ],
+    tohop:["Thiên Tướng + Tử Vi: Được sủng ái, địa vị tốt","Thiên Tướng + Liêm Trinh: Quyền lực hành chính vững"]
+  },
+  {
+    name:"Thiên Lương", zh:"天梁", loai:"Chính tinh", tinh:"Cát",
+    desc:"Sao lão thành, y dược, phúc thọ. Người có Thiên Lương chín chắn, từ tâm, giỏi hóa giải tai họa. Hợp nghề y tế, giáo dục, tôn giáo, từ thiện. Sống lâu, ít bệnh nặng.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Chín chắn, từ bi, hay giúp đỡ người khác"},
+      {name:"Tật ách",   d:"Ít bệnh nặng, hóa giải được tai ương"},
+      {name:"Phụ mẫu",   d:"Cha mẹ trường thọ, gia đình nề nếp"},
+      {name:"Quan lộc",   d:"Phù hợp y tế, giáo dục, tôn giáo"},
+    ],
+    tohop:["Thiên Lương + Thái Dương: Thanh liêm, làm từ thiện","Thiên Lương + Thiên Cơ: Mưu lược lão luyện cao tay"]
+  },
+  {
+    name:"Thất Sát", zh:"七殺", loai:"Chính tinh", tinh:"Hung",
+    desc:"Sao chiến đấu, quyết liệt, cô độc. Người có Thất Sát dũng cảm, không ngại khó khăn. Nhưng đường đời lắm gian truân, dễ cô đơn, thích làm một mình hơn tập thể.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Cứng rắn, gan dạ, thích chinh phục thách thức"},
+      {name:"Quan lộc",   d:"Phù hợp quân sự, thể thao, kinh doanh mạo hiểm"},
+      {name:"Phu thê",   d:"Hôn nhân trắc trở, dễ cô đơn về tình cảm"},
+      {name:"Tật ách",   d:"Dễ tai nạn, chấn thương cần đề phòng"},
+    ],
+    tohop:["Thất Sát + Vũ Khúc: Gan lì, sự nghiệp từ tay trắng","Thất Sát + Liêm Trinh: Dễ gặp nguy hiểm, tai họa","Thất Sát + Tử Vi: Bị kiềm chế, giảm sát khí mạnh"]
+  },
+  {
+    name:"Phá Quân", zh:"破軍", loai:"Chính tinh", tinh:"Hung",
+    desc:"Sao phá phách, cách tân, tiên phong. Người có Phá Quân thích thay đổi, không giữ được cái cũ. Nhưng có khả năng tạo dựng từ đầu, phù hợp khởi nghiệp.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Phá cũ lập mới, hay thay đổi, thích mạo hiểm"},
+      {name:"Tài bạch",   d:"Tiền đến đi thất thường, không tích lũy được lâu"},
+      {name:"Phu thê",   d:"Hôn nhân dễ đổ vỡ, tỷ lệ ly hôn cao"},
+      {name:"Điền trạch", d:"Ít giữ được nhà, hay chuyển dịch chỗ ở"},
+    ],
+    tohop:["Phá Quân + Vũ Khúc: Tài chính bất ổn, rủi ro cao","Phá Quân + Tử Vi: Cải cách lớn, chí lớn mưu sự","Phá Quân + Liêm Trinh: Tai họa nặng, cần thận trọng"]
+  },
+  {
+    name:"Văn Xương", zh:"文昌", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao văn chương, học vấn, khoa bảng. Người có Văn Xương thông minh, giỏi văn chương, dễ thi cử thành công. Thích sách vở, chữ nghĩa. Hợp nghề giáo dục, văn bút.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Thông minh, ham học, khéo viết lách văn chương"},
+      {name:"Quan lộc",   d:"Thành công nhờ học vấn, phù hợp văn phòng"},
+      {name:"Phụ mẫu",   d:"Được cha mẹ quan tâm việc học hành"},
+      {name:"Tài bạch",  d:"Kiếm tiền bằng tài năng trí tuệ"},
+    ],
+    tohop:["Văn Xương + Văn Khúc: Song văn cát, học giỏi xuất chúng","Văn Xương + Hóa Khoa: Khoa bảng, nổi tiếng học vấn"]
+  },
+  {
+    name:"Văn Khúc", zh:"文曲", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao nghệ thuật, âm nhạc, lãng mạn. Người có Văn Khúc có tài năng nghệ thuật, giỏi thơ ca âm nhạc. Có duyên với đào hoa. Hợp nghề nghệ thuật, giải trí.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Nghệ sĩ, lãng mạn, có duyên đào hoa"},
+      {name:"Phu thê",   d:"Tình duyên đẹp, lãng mạn và sâu sắc"},
+      {name:"Quan lộc",   d:"Phù hợp nghệ thuật, âm nhạc, giải trí"},
+      {name:"Phúc đức",  d:"Tâm hồn phong phú, yêu cái đẹp"},
+    ],
+    tohop:["Văn Khúc + Văn Xương: Song văn cách, tài năng đôi","Văn Khúc + Tham Lang: Đào hoa nghệ thuật rất mạnh"]
+  },
+  {
+    name:"Thiên Khôi", zh:"天魁", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao quý nhân nam. Người có Thiên Khôi thường gặp quý nhân (thường là nam) giúp đỡ vào lúc khó khăn. Được người trên quan tâm, nâng đỡ sự nghiệp.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Gặp quý nhân, được người trên nâng đỡ"},
+      {name:"Quan lộc",   d:"Được sếp lớn ủng hộ, thăng tiến nhờ quý nhân"},
+      {name:"Thiên di",  d:"Được người xa giúp đỡ, thuận lợi xuất ngoại"},
+    ],
+    tohop:["Thiên Khôi + Thiên Việt: Song quý cát, quý nhân khắp nơi","Thiên Khôi + Tử Vi: Được bề trên sủng ái đặc biệt"]
+  },
+  {
+    name:"Thiên Việt", zh:"天鉞", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao quý nhân nữ. Người có Thiên Việt thường được phụ nữ hoặc quý nhân nữ giúp đỡ. Tương tự Thiên Khôi nhưng thiên về âm tính, nhẹ nhàng hơn.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Được quý nhân nữ nâng đỡ, hỗ trợ"},
+      {name:"Phu thê",   d:"Bạn đời tốt bụng, giúp ích sự nghiệp nhiều"},
+      {name:"Quan lộc",   d:"Được người lớn tuổi và phụ nữ hỗ trợ"},
+    ],
+    tohop:["Thiên Việt + Thiên Khôi: Quý nhân vây quanh mọi hướng","Thiên Việt + Thái Âm: Quý nhân nữ rất mạnh và bền"]
+  },
+  {
+    name:"Tả Phù", zh:"左輔", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao phụ tá bên trái, hỗ trợ, đồng minh. Người có Tả Phù được người khác giúp đỡ tự nguyện, dễ tập hợp nhân tâm, có bạn bè trung thành.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Được người giúp đỡ, có nhiều đồng minh"},
+      {name:"Quan lộc",   d:"Được đồng nghiệp hỗ trợ, lãnh đạo tốt"},
+      {name:"Huynh đệ",  d:"Anh em hòa thuận, sẵn sàng giúp nhau"},
+    ],
+    tohop:["Tả Phù + Hữu Bật: Song phụ cát, nhân duyên rộng","Tả Phù + Tử Vi: Quyền uy được bảo vệ vững chắc"]
+  },
+  {
+    name:"Hữu Bật", zh:"右弼", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao phụ tá bên phải, hỗ trợ, trợ lực. Tương tự Tả Phù, người có Hữu Bật được giúp đỡ ngầm, có người hậu thuẫn ở hậu trường.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Được hậu thuẫn ngầm, có người ủng hộ"},
+      {name:"Quan lộc",   d:"Có người kéo dắt, mở đường sự nghiệp"},
+      {name:"Phu thê",   d:"Bạn đời là chỗ dựa vững chắc"},
+    ],
+    tohop:["Hữu Bật + Tả Phù: Nhân duyên tốt mọi nơi","Hữu Bật + Thiên Phủ: Tài sản được bảo vệ, giữ được của"]
+  },
+  {
+    name:"Lộc Tồn", zh:"祿存", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao lộc tài, bảo thủ, giữ của. Người có Lộc Tồn giỏi giữ tiền, tài sản bền vững, nhưng đôi khi keo kiệt hoặc cô đơn do sao này hay bị kẹp bởi Kình Đà.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Giỏi giữ tiền, tài sản bền nhưng dễ cô đơn"},
+      {name:"Tài bạch",   d:"Tiền bạc vững chắc, khó mất tài sản"},
+      {name:"Điền trạch", d:"Bất động sản bền lâu, giữ được gia sản"},
+      {name:"Quan lộc",   d:"Bảo toàn vị trí, ít thăng tiến đột biến"},
+    ],
+    tohop:["Lộc Tồn + Hóa Lộc: Đại phú, tiền bạc dư thừa","Lộc Tồn hay bị kẹp Kình Đà: Cô đơn dù có tài sản"]
+  },
+  {
+    name:"Hóa Lộc", zh:"化祿", loai:"Tứ hóa", tinh:"Cát",
+    desc:"Sao tài lộc, phúc khí. Cung nào có Hóa Lộc thì lĩnh vực đó được phát đạt, may mắn và thuận lợi hơn bình thường. Là một trong Tứ Hóa quan trọng nhất.",
+    cungs:[
+      {name:"Mệnh",      d:"Phúc lộc cả đời, cuộc sống dư dả"},
+      {name:"Tài bạch",  d:"Tiền bạc dồi dào, làm ăn phát đạt"},
+      {name:"Quan lộc",  d:"Thăng tiến nhanh, sự nghiệp thuận lợi"},
+      {name:"Phu thê",   d:"Hôn nhân tốt, được bạn đời hỗ trợ mạnh"},
+    ],
+    tohop:["Hóa Lộc + Hóa Quyền: Tiền quyền song toàn","Hóa Lộc + Hóa Khoa: Phúc lộc và danh tiếng đều có"]
+  },
+  {
+    name:"Hóa Quyền", zh:"化權", loai:"Tứ hóa", tinh:"Cát",
+    desc:"Sao quyền lực, chủ động, kiên định. Cung có Hóa Quyền tăng thêm ý chí và quyền uy. Người giành được thế chủ động trong lĩnh vực đó.",
+    cungs:[
+      {name:"Mệnh",     d:"Mạnh mẽ, quyết đoán, thích nắm quyền"},
+      {name:"Quan lộc", d:"Thăng tiến nhanh, được giao quyền hạn"},
+      {name:"Phu thê",  d:"Một trong hai người nắm quyền trong hôn nhân"},
+      {name:"Tài bạch", d:"Chủ động tài chính, giỏi đầu tư"},
+    ],
+    tohop:["Hóa Quyền + Hóa Lộc: Tiền quyền đều có đủ","Hóa Quyền + Hóa Kỵ: Dễ lạm quyền, gây thù chuốc oán"]
+  },
+  {
+    name:"Hóa Khoa", zh:"化科", loai:"Tứ hóa", tinh:"Cát",
+    desc:"Sao danh tiếng, học vấn, văn minh. Cung có Hóa Khoa tăng sự nổi tiếng, được người khác kính trọng và ghi nhận. Hợp thi cử, nghiên cứu.",
+    cungs:[
+      {name:"Mệnh",     d:"Có danh tiếng tốt, được xã hội kính trọng"},
+      {name:"Quan lộc", d:"Thành công rực rỡ, được ghi nhận công lao"},
+      {name:"Phụ mẫu",  d:"Được cha mẹ tiếng tăm tốt hỗ trợ"},
+      {name:"Thiên di",  d:"Nổi tiếng ở xa, cơ hội quốc tế"},
+    ],
+    tohop:["Hóa Khoa + Văn Xương: Học giỏi, khoa bảng hàng đầu","Hóa Khoa + Hóa Lộc: Danh lợi song toàn viên mãn"]
+  },
+  {
+    name:"Hóa Kỵ", zh:"化忌", loai:"Tứ hóa", tinh:"Hung",
+    desc:"Sao trở ngại, chấp mê, gây họa. Cung nào có Hóa Kỵ thì lĩnh vực đó gặp khó khăn, trắc trở và cần thận trọng đặc biệt. Là sao hung nhất trong Tứ Hóa.",
+    cungs:[
+      {name:"Mệnh",     d:"Gặp nhiều trắc trở, tâm tư nặng nề, hay lo lắng"},
+      {name:"Tài bạch", d:"Tài chính hao tổn, khó giữ tiền dài hạn"},
+      {name:"Phu thê",  d:"Hôn nhân trắc trở, dễ chia ly"},
+      {name:"Tật ách",  d:"Sức khỏe yếu, bệnh dai dẳng khó chữa"},
+    ],
+    tohop:["Hóa Kỵ + Hóa Lộc cùng cung: Phúc họa lẫn lộn khó lường","Hóa Kỵ + Hóa Quyền: Dùng quyền sai lầm dẫn đến họa"]
+  },
+  {
+    name:"Kình Dương", zh:"擎羊", loai:"Sát tinh", tinh:"Hung",
+    desc:"Sao sát phạt, xung đột, cứng đầu. Gặp Kình Dương thường có tranh chấp, tai nạn dao kiếm. Tuy nhiên đắc địa lại cho dũng khí phi thường, phù hợp võ tướng.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Cứng đầu, dễ xung đột, nhưng rất dũng cảm"},
+      {name:"Tật ách",   d:"Tai nạn, phẫu thuật, chấn thương cần đề phòng"},
+      {name:"Quan lộc",  d:"Cạnh tranh khốc liệt, dễ mất việc đột ngột"},
+      {name:"Phu thê",   d:"Xung khắc vợ chồng, dễ dẫn đến ly hôn"},
+    ],
+    tohop:["Kình Dương + Đà La: Sát phạt nặng nề, hung hội","Kình Dương + Vũ Khúc: Tài chính thất bại lớn","Kình Dương + Thất Sát: Cực kỳ cứng rắn, chiến đấu mạnh"]
+  },
+  {
+    name:"Đà La", zh:"陀羅", loai:"Sát tinh", tinh:"Hung",
+    desc:"Sao trì hoãn, bướng bỉnh, hao tổn âm thầm. Đà La gây ra khó khăn dai dẳng, chậm chạp, có khi mất mát lặng lẽ không nhận ra. Như cái gai trong người.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Bướng bỉnh, hay trì hoãn, đường đời lắm truân"},
+      {name:"Tài bạch",   d:"Tài chính hao tổn lặng lẽ, khó tích lũy bền"},
+      {name:"Quan lộc",   d:"Thăng tiến chậm, nhiều trở ngại ngầm"},
+      {name:"Phu thê",   d:"Hôn nhân trắc trở, khó tìm bạn đời phù hợp"},
+    ],
+    tohop:["Đà La + Kình Dương: Song hao, sát phạt nặng nề","Đà La + Hóa Kỵ: Ba hung hội họp, cực kỳ bất lợi"]
+  },
+  {
+    name:"Hỏa Tinh", zh:"火星", loai:"Sát tinh", tinh:"Hung",
+    desc:"Sao nóng nảy, xung đột đột ngột, tai họa bất ngờ. Hỏa Tinh gây ra các biến cố đột ngột. Đắc địa có thể thúc đẩy hành động mạnh mẽ, nhanh chóng thành công.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Nóng nảy, bốc đồng, dễ xung đột không lý do"},
+      {name:"Tật ách",   d:"Tai nạn bỏng, viêm nhiễm, tai họa đột ngột"},
+      {name:"Tài bạch",  d:"Tiền bạc bốc hơi nhanh, mất đột ngột"},
+      {name:"Quan lộc",  d:"Sự nghiệp bất ổn, dễ mất việc đột ngột"},
+    ],
+    tohop:["Hỏa Tinh + Linh Tinh: Hỏa Linh hung hội, rất bất lợi","Hỏa Tinh + Tham Lang: Đào hoa bùng cháy rồi nhanh tắt"]
+  },
+  {
+    name:"Linh Tinh", zh:"鈴星", loai:"Sát tinh", tinh:"Hung",
+    desc:"Sao lạnh lẽo, cô đơn, ám hại từ từ. Linh Tinh gây ra hại ngầm, sự cô lập và những tổn thương âm thầm kéo dài. Nguy hiểm hơn Hỏa Tinh vì khó nhận ra.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Cô đơn nội tâm, ít người thân thực sự"},
+      {name:"Huynh đệ",  d:"Anh em bất hòa, ít được giúp đỡ khi cần"},
+      {name:"Phu thê",   d:"Hôn nhân lạnh nhạt, xa cách về tâm hồn"},
+      {name:"Phúc đức",  d:"Tâm lý bất an, lo lắng nội tâm triền miên"},
+    ],
+    tohop:["Linh Tinh + Hỏa Tinh: Hỏa Linh hung hội, tai họa","Linh Tinh + Tham Lang: Đào hoa ám muội, rắc rối tình ái"]
+  },
+  {
+    name:"Thiên Mã", zh:"天馬", loai:"Linh tinh", tinh:"Trung tính",
+    desc:"Sao di động, bôn ba, xuất hành. Người có Thiên Mã hay di chuyển, thay đổi chỗ ở, xuất ngoại. Gặp Lộc thì phát lộc ở xa, gặp Hung thì vất vả bôn ba.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Bôn ba, ít ở yên một chỗ, thích đi đây đó"},
+      {name:"Thiên di",  d:"Xuất ngoại tốt, phát tài ở xứ người"},
+      {name:"Quan lộc",  d:"Nghề liên quan di chuyển, vận chuyển, ngoại giao"},
+      {name:"Tài bạch",  d:"Tiền từ xa đến, kinh doanh lưu động"},
+    ],
+    tohop:["Thiên Mã + Lộc Tồn (hoặc Hóa Lộc): Lộc Mã giao trì — đại phú","Thiên Mã + Hóa Kỵ: Bôn ba vất vả không thành"]
+  },
+  {
+    name:"Thiên Không", zh:"天空", loai:"Linh tinh", tinh:"Hung",
+    desc:"Sao hư không, mơ mộng, tâm linh. Người có Thiên Không thường có tư duy siêu việt, hợp tu hành tâm linh, nghiên cứu triết học. Nhưng dễ xa rời thực tế.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Tư duy vượt ngoài thực tế, hợp nghề tâm linh"},
+      {name:"Tài bạch",  d:"Tiền bạc như mây khói, khó giữ"},
+      {name:"Quan lộc",  d:"Hợp sáng tạo, nghiên cứu, không phù hợp kinh doanh"},
+      {name:"Phúc đức",  d:"Tâm hồn siêu thoát, duyên với Phật Pháp"},
+    ],
+    tohop:["Thiên Không + Địa Kiếp: Không Kiếp hung hội, mất trắng","Thiên Không + Tham Lang: Dục vọng hóa không, dễ bỏ đời"]
+  },
+  {
+    name:"Địa Kiếp", zh:"地劫", loai:"Linh tinh", tinh:"Hung",
+    desc:"Sao cướp đoạt, thiếu hụt, mất mát. Người có Địa Kiếp thường mất của từ ngoài vào — bị cướp, bị lừa, đầu tư thất bại. Đặc biệt hung khi gặp Thiên Không.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Hay bị thiệt thòi, mất mát từ bên ngoài"},
+      {name:"Tài bạch",  d:"Bị cướp đoạt tài sản, đầu tư mất trắng"},
+      {name:"Quan lộc",  d:"Sự nghiệp bị phá hoại từ bên ngoài"},
+      {name:"Thiên di",  d:"Xuất ngoại dễ gặp rủi ro, bị cướp đoạt"},
+    ],
+    tohop:["Địa Kiếp + Thiên Không: Không Kiếp hung hội — mất trắng","Địa Kiếp + Hóa Lộc: Phúc lộc bị cướp đi, tiếc nuối"]
+  },
+  {
+    name:"Thiên Hình", zh:"天刑", loai:"Linh tinh", tinh:"Hung",
+    desc:"Sao hình phạt, pháp luật, bệnh tật. Người có Thiên Hình dễ dính líu pháp luật, gặp tai họa bất ngờ. Nhưng nếu làm nghề luật hoặc y tế thì lại phát triển.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Dễ gặp nạn, tù tội hoặc kiện tụng"},
+      {name:"Tật ách",   d:"Bệnh nặng, phẫu thuật, nằm viện nhiều"},
+      {name:"Quan lộc",  d:"Phù hợp luật sư, thẩm phán, y bác sĩ"},
+      {name:"Huynh đệ",  d:"Anh em hay gặp nạn hoặc bất hòa nặng"},
+    ],
+    tohop:["Thiên Hình + Liêm Trinh: Tù tội, tai ương nặng nề","Thiên Hình + Thiên Lương: Hóa giải được bớt, làm y pháp tốt"]
+  },
+  {
+    name:"Thiên Riêu", zh:"天姚", loai:"Linh tinh", tinh:"Trung tính",
+    desc:"Sao đào hoa, quyến rũ, phong lưu. Người có Thiên Riêu có sức hút khó cưỡng, duyên tình nhiều. Đắc địa thì duyên tốt, thất địa thì sa ngã tình ái.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Quyến rũ tự nhiên, nhiều người theo đuổi"},
+      {name:"Phu thê",   d:"Tình duyên phong phú, nhiều mối dễ phức tạp"},
+      {name:"Phúc đức",  d:"Thích hưởng lạc, duyên nghệ thuật"},
+      {name:"Thiên di",  d:"Gặp đào hoa ở xa, quan hệ lạ"},
+    ],
+    tohop:["Thiên Riêu + Tham Lang: Đào hoa mạnh nhất, phức tạp","Thiên Riêu + Hồng Loan: Duyên tình đẹp, lãng mạn sâu"]
+  },
+  {
+    name:"Hồng Loan", zh:"紅鸞", loai:"Linh tinh", tinh:"Cát",
+    desc:"Sao hỷ sự, hôn nhân, vui mừng. Người có Hồng Loan thường có tin vui tình duyên, hôn nhân. Năm nào có Hồng Loan hoặc Thiên Hỷ vào Mệnh thường có đám cưới.",
+    cungs:[
+      {name:"Mệnh",      d:"Năm có hỷ sự, tin vui về tình duyên"},
+      {name:"Phu thê",   d:"Hôn nhân thuận lợi, tình cảm nồng ấm"},
+      {name:"Phúc đức",  d:"Cuộc sống vui vẻ, hạnh phúc gia đình"},
+      {name:"Tử tức",    d:"Có tin vui về con cái"},
+    ],
+    tohop:["Hồng Loan + Thiên Hỷ: Song hỷ lâm môn, hôn nhân gần","Hồng Loan + Thiên Riêu: Đào hoa lãng mạn sâu sắc"]
+  },
+
+  // ── NHÓM PHỤ TINH BỔ SUNG ──
+  {
+    name:"Đào Hoa", zh:"桃花", loai:"Phụ tinh", tinh:"Trung tính",
+    desc:"Sao đào hoa, quyến rũ, nhân duyên rộng. Người có Đào Hoa có sức hút tự nhiên, được nhiều người yêu thích. Đắc địa thì nhân duyên tốt, thất địa thì dễ sa vào tình ái lăng nhăng.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Quyến rũ, nhiều người theo đuổi, đào hoa mạnh"},
+      {name:"Phu thê",   d:"Tình duyên phong phú, nhưng hôn nhân dễ phức tạp"},
+      {name:"Phúc đức",  d:"Hưởng lạc, duyên gặp gỡ rộng rãi"},
+      {name:"Quan lộc",  d:"Hợp nghề giao tiếp, nghệ thuật, giải trí"},
+    ],
+    tohop:["Đào Hoa + Tham Lang: Đào hoa cực mạnh, đa tình","Đào Hoa + Hồng Loan: Tình duyên đẹp, lãng mạn","Đào Hoa + Hóa Kỵ: Đào hoa gây rắc rối, tiêu hao"]
+  },
+  {
+    name:"Thiên Hỷ", zh:"天喜", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao hỷ sự, vui mừng, tin vui. Luôn đi đôi với Hồng Loan (hai sao đối xung nhau). Năm có Thiên Hỷ hoặc Hồng Loan chiếu Mệnh thường báo hiệu hỷ sự hôn nhân.",
+    cungs:[
+      {name:"Mệnh",     d:"Năm có tin vui, hỷ sự về tình duyên hoặc con cái"},
+      {name:"Phu thê",  d:"Hôn nhân thuận lợi, gặp người tốt"},
+      {name:"Tử tức",   d:"Tin vui về con cái, sinh con thuận lợi"},
+      {name:"Phúc đức", d:"Cuộc sống vui vẻ, nhiều niềm vui nhỏ"},
+    ],
+    tohop:["Thiên Hỷ + Hồng Loan: Song hỷ, đám cưới hoặc tin mừng","Thiên Hỷ + Thiên Đồng: Phúc hỷ song toàn"]
+  },
+  {
+    name:"Long Trì", zh:"龍池", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao tài nghệ, học thuật, uy danh. Người có Long Trì thường có tài năng đặc biệt, giỏi học thuật và được xã hội công nhận. Hay đi cùng Phượng Các để tăng uy danh.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Tài năng xuất chúng, được ghi nhận"},
+      {name:"Quan lộc",  d:"Thành công nhờ tài năng, uy danh cao"},
+      {name:"Phụ mẫu",  d:"Được gia đình hỗ trợ học hành, phát triển tài năng"},
+      {name:"Phúc đức", d:"Hưởng phúc từ tài năng và nghệ thuật"},
+    ],
+    tohop:["Long Trì + Phượng Các: Song danh cát, tài năng đôi được công nhận","Long Trì + Văn Xương: Học vấn và tài nghệ đỉnh cao"]
+  },
+  {
+    name:"Phượng Các", zh:"鳳閣", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao danh giá, phú quý, vẻ đẹp. Người có Phượng Các thường có vẻ ngoài thanh lịch, địa vị cao, được xã hội kính trọng. Luôn đi đôi với Long Trì.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Vẻ ngoài thanh lịch, sang trọng, địa vị cao"},
+      {name:"Quan lộc",  d:"Danh tiếng tốt, được tôn trọng trong nghề"},
+      {name:"Phu thê",   d:"Bạn đời sang trọng, gia đình danh giá"},
+      {name:"Điền trạch",d:"Nhà cửa đẹp, không gian sống sang trọng"},
+    ],
+    tohop:["Phượng Các + Long Trì: Uy danh và vẻ đẹp song hành","Phượng Các + Tử Vi: Phú quý cực điểm, vương giả phong thái"]
+  },
+  {
+    name:"Giải Thần", zh:"解神", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao hóa giải, tháo gỡ khó khăn. Người có Giải Thần thường thoát khỏi tai họa nhờ may mắn hoặc sự giúp đỡ của người khác. Có khả năng hóa hung thành cát.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Hay được cứu thoát khỏi nguy hiểm đúng lúc"},
+      {name:"Tật ách",   d:"Bệnh tật được chữa khỏi, tai nạn thoát nạn"},
+      {name:"Quan lộc",  d:"Vượt qua khủng hoảng sự nghiệp"},
+      {name:"Tài bạch",  d:"Thoát khỏi nợ nần, giải quyết tài chính"},
+    ],
+    tohop:["Giải Thần + Hóa Kỵ: Hóa giải được tai họa","Giải Thần + Thiên Hình: Thoát khỏi kiện tụng, tù tội"]
+  },
+  {
+    name:"Hoa Cái", zh:"華蓋", loai:"Phụ tinh", tinh:"Trung tính",
+    desc:"Sao cô độc tâm linh, trí tuệ huyền bí, nghệ thuật cao. Người có Hoa Cái thường có thiên hướng tâm linh, triết học, nghệ thuật. Giỏi nhưng cô đơn, khó hòa nhập đám đông.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Thông minh đặc biệt nhưng cô đơn, hướng nội"},
+      {name:"Phúc đức",  d:"Duyên với tâm linh, thiền định, triết học"},
+      {name:"Quan lộc",  d:"Hợp nghề nghiên cứu, tâm linh, huyền học"},
+      {name:"Huynh đệ",  d:"Ít hòa hợp với anh em, thích cô độc"},
+    ],
+    tohop:["Hoa Cái + Thiên Không: Siêu thoát, rất hợp tu hành","Hoa Cái + Văn Xương: Học giả uyên thâm, kiến thức sâu rộng"]
+  },
+  {
+    name:"Địa Không", zh:"地空", loai:"Linh tinh", tinh:"Hung",
+    desc:"Sao hư không từ bên trong, mơ mộng, lý tưởng hóa. Khác Thiên Không (hư không từ trời), Địa Không gây ra sự trống rỗng xuất phát từ nội tâm, dễ ảo tưởng.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Lý tưởng hóa thực tế, dễ thất vọng khi mộng tan"},
+      {name:"Tài bạch",  d:"Tiền bạc hao hụt vì ảo tưởng, đầu tư vào hư không"},
+      {name:"Quan lộc",  d:"Kế hoạch thường không thực tế, khó thành"},
+      {name:"Phu thê",   d:"Kỳ vọng quá cao về bạn đời, dễ thất vọng"},
+    ],
+    tohop:["Địa Không + Địa Kiếp: Không Kiếp hung hội, mất trắng","Địa Không + Thiên Không: Tứ không bất thực, rất hung"]
+  },
+  {
+    name:"Thiên Khốc", zh:"天哭", loai:"Linh tinh", tinh:"Hung",
+    desc:"Sao đau thương, khóc lóc, mất mát. Người có Thiên Khốc thường trải qua nhiều đau buồn, mất người thân, hoặc hay rơi vào trạng thái buồn bã không rõ lý do.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Tâm trạng hay u sầu, trải qua nhiều đau mất"},
+      {name:"Phụ mẫu",   d:"Dễ mất cha mẹ sớm hoặc xa cách"},
+      {name:"Phu thê",   d:"Hôn nhân có đau khổ, dễ có người đi trước"},
+      {name:"Tật ách",   d:"Bệnh tật gây đau đớn, mắc bệnh mãn tính"},
+    ],
+    tohop:["Thiên Khốc + Thiên Hư: Song tang, đau buồn liên tiếp","Thiên Khốc + Hóa Kỵ: Tang thương, mất mát nặng nề"]
+  },
+  {
+    name:"Thiên Hư", zh:"天虛", loai:"Linh tinh", tinh:"Hung",
+    desc:"Sao hư hao, trống rỗng, tiêu hao âm thầm. Người có Thiên Hư thường bị hao sức, hao của mà không rõ nguyên nhân. Tinh thần dễ bị kiệt sức.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Sức lực dễ hao kiệt, tinh thần hay mệt mỏi"},
+      {name:"Tài bạch",  d:"Tiền bạc hao hụt âm thầm, khó giải thích"},
+      {name:"Tật ách",   d:"Sức khỏe suy giảm dần, năng lượng thấp"},
+      {name:"Quan lộc",  d:"Công sức bỏ ra nhiều nhưng kết quả ít"},
+    ],
+    tohop:["Thiên Hư + Thiên Khốc: Song tang cách, đau buồn chồng chất","Thiên Hư + Hóa Kỵ: Hao tổn không điểm dừng"]
+  },
+  {
+    name:"Thiên Diêu", zh:"天腰", loai:"Linh tinh", tinh:"Trung tính",
+    desc:"Sao đào hoa ám, tình cảm phức tạp, quan hệ ngoài luồng. Người có Thiên Diêu dễ có quan hệ tình cảm không chính danh, bí mật. Khác với Thiên Riêu (天姚).",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Dễ có tình cảm bí mật, quan hệ phức tạp"},
+      {name:"Phu thê",   d:"Hôn nhân dễ có người thứ ba"},
+      {name:"Thiên di",  d:"Gặp đào hoa ám ở nơi xa, bí mật"},
+      {name:"Phúc đức",  d:"Hưởng lạc ám muội, khó công khai"},
+    ],
+    tohop:["Thiên Diêu + Tham Lang: Tình ái bí mật mạnh","Thiên Diêu + Hóa Kỵ: Đào hoa gây tai họa lớn"]
+  },
+  {
+    name:"Cô Thần", zh:"孤辰", loai:"Linh tinh", tinh:"Hung",
+    desc:"Sao cô đơn, cô lập, thiếu vắng người thân. Người có Cô Thần thường cảm thấy cô đơn dù ở giữa đám đông, ít nhận được sự giúp đỡ từ anh em, bạn bè.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Cô đơn nội tâm sâu sắc, ít người thực sự hiểu"},
+      {name:"Huynh đệ",  d:"Anh em xa cách, ít giúp đỡ nhau"},
+      {name:"Phu thê",   d:"Bạn đời xa cách về tâm hồn, dễ cô đơn trong hôn nhân"},
+      {name:"Phúc đức",  d:"Tâm hồn cô lập, tự lực cánh sinh"},
+    ],
+    tohop:["Cô Thần + Quả Tú: Cô quả song chiếu, rất cô đơn","Cô Thần + Thất Sát: Cô độc tột độ, sống một mình"]
+  },
+  {
+    name:"Quả Tú", zh:"寡宿", loai:"Linh tinh", tinh:"Hung",
+    desc:"Sao quả phụ, cô quạnh, thiếu vắng. Thường gặp ở nữ giới báo hiệu góa bụa hoặc hôn nhân không trọn vẹn. Nam giới có sao này cũng dễ cô đơn về tình cảm.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Dễ cô quạnh, thiếu bạn đời hoặc xa cách"},
+      {name:"Phu thê",   d:"Hôn nhân không trọn vẹn, dễ góa hoặc ly hôn"},
+      {name:"Phúc đức",  d:"Nội tâm thiếu thốn, khó tìm được bình yên"},
+      {name:"Huynh đệ",  d:"Anh em thưa thớt, ít nương tựa được"},
+    ],
+    tohop:["Quả Tú + Cô Thần: Cô quả song chiếu, cô đơn nặng","Quả Tú + Hóa Kỵ: Cô đơn và trắc trở chồng chất"]
+  },
+  {
+    name:"Ân Quang", zh:"恩光", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao ân huệ, được bề trên chiếu cố, ơn nghĩa. Người có Ân Quang thường nhận được sự ưu ái đặc biệt từ cấp trên, được che chở và ban thưởng.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Được bề trên yêu quý, nhận nhiều ân huệ"},
+      {name:"Quan lộc",  d:"Được thưởng công, thăng tiến nhờ ân sủng"},
+      {name:"Phụ mẫu",  d:"Được cha mẹ và người lớn ưu ái đặc biệt"},
+      {name:"Phúc đức",  d:"Phúc ân sâu dày, cuộc đời được che chở"},
+    ],
+    tohop:["Ân Quang + Thiên Quý: Song ân cát, nhận được ân huệ lớn","Ân Quang + Thiên Khôi: Quý nhân ân điển đặc biệt"]
+  },
+  {
+    name:"Thiên Quý", zh:"天貴", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao cao quý, danh dự, phẩm giá. Người có Thiên Quý thường có phẩm cách cao quý, được người đời kính trọng và đánh giá cao về đức độ.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Phẩm cách cao quý, được xã hội kính nể"},
+      {name:"Quan lộc",  d:"Danh dự trong nghề, được công nhận"},
+      {name:"Phụ mẫu",  d:"Xuất thân gia đình nề nếp, gia giáo"},
+      {name:"Phúc đức",  d:"Tâm hồn cao thượng, đức độ vẹn toàn"},
+    ],
+    tohop:["Thiên Quý + Ân Quang: Danh dự và ân huệ song toàn","Thiên Quý + Hóa Khoa: Danh tiếng đức độ vang xa"]
+  },
+  {
+    name:"Thiên Quan", zh:"天官", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao quan lộc, chức vị, quyền hạn nhà nước. Người có Thiên Quan thường có duyên với chức quan, công việc nhà nước hoặc các vị trí quản lý có quyền hạn.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Duyên với quan lộc, chức vị, quyền hạn"},
+      {name:"Quan lộc",  d:"Thăng quan tiến chức, được giao trọng trách"},
+      {name:"Điền trạch",d:"Tài sản từ quyền hạn, được phân bổ nhà đất"},
+      {name:"Thiên di",  d:"Cơ hội quan lộc ở nơi xa"},
+    ],
+    tohop:["Thiên Quan + Thiên Phúc: Quan phúc song toàn, địa vị vững","Thiên Quan + Hóa Quyền: Quyền lực quan trường cực mạnh"]
+  },
+  {
+    name:"Thiên Phúc", zh:"天福", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao phúc lành, may mắn, bảo hộ. Người có Thiên Phúc thường được trời che chở, ít gặp tai ương, cuộc sống có nhiều phúc lộc tự nhiên đến.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Phúc lành che chở, ít tai họa, cuộc đời bình an"},
+      {name:"Tài bạch",  d:"Tiền bạc đến tự nhiên, phúc tài"},
+      {name:"Tật ách",   d:"Ít bệnh nặng, được bảo hộ sức khỏe"},
+      {name:"Phúc đức",  d:"Phúc đức sâu dày, tâm bình an"},
+    ],
+    tohop:["Thiên Phúc + Thiên Quan: Quan phúc song toàn","Thiên Phúc + Thiên Lương: Phúc thọ đủ đầy, trường thọ"]
+  },
+  {
+    name:"Tam Thai", zh:"三台", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao tam công, địa vị cao, được tôn trọng. Người có Tam Thai thường có địa vị trong xã hội, được người khác tôn kính, phù hợp vị trí lãnh đạo.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Địa vị cao, được tôn trọng trong cộng đồng"},
+      {name:"Quan lộc",  d:"Thăng tiến lên vị trí cao, được trọng dụng"},
+      {name:"Phụ mẫu",  d:"Gia đình có địa vị trong xã hội"},
+      {name:"Phúc đức",  d:"Phúc phần từ địa vị và danh dự"},
+    ],
+    tohop:["Tam Thai + Bát Tọa: Song quý cách, địa vị tột đỉnh","Tam Thai + Tử Vi: Vương giả phong thái, địa vị cực cao"]
+  },
+  {
+    name:"Bát Tọa", zh:"八座", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao bát công, quyền uy tập thể, được nhiều người phục tùng. Người có Bát Tọa thường có quyền lực ảnh hưởng đến nhiều người, được tập thể ủng hộ.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Được tập thể ủng hộ, có quyền uy rộng"},
+      {name:"Quan lộc",  d:"Lãnh đạo được nhiều người phục tùng"},
+      {name:"Huynh đệ",  d:"Có nhiều đồng minh, bạn bè trung thành"},
+      {name:"Thiên di",  d:"Uy danh lan rộng, được biết đến ở nhiều nơi"},
+    ],
+    tohop:["Bát Tọa + Tam Thai: Quyền uy cực điểm, lãnh đạo xuất chúng","Bát Tọa + Hóa Quyền: Quyền lực tập thể và cá nhân kết hợp"]
+  },
+  {
+    name:"Thiên Trù", zh:"天廚", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao ẩm thực, bếp núc, hưởng thụ vật chất. Người có Thiên Trù thường có duyên với ăn uống, bếp núc, hưởng thụ đầy đủ về vật chất. Hợp nghề ẩm thực.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Thích ăn uống, hưởng thụ vật chất đầy đủ"},
+      {name:"Tài bạch",  d:"Tiền bạc đủ ăn đủ tiêu, không lo thiếu"},
+      {name:"Quan lộc",  d:"Hợp nghề ẩm thực, nhà hàng, khách sạn"},
+      {name:"Phúc đức",  d:"Hưởng phúc vật chất, cuộc sống no đủ"},
+    ],
+    tohop:["Thiên Trù + Thiên Phúc: Phúc lộc vật chất sung mãn","Thiên Trù + Thiên Đồng: Hưởng thụ trọn vẹn, cuộc đời an nhàn"]
+  },
+  {
+    name:"Thai Phụ", zh:"胎輔", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao phù trợ, hỗ trợ bên trong, nội lực. Người có Thai Phụ thường được sự hỗ trợ âm thầm từ bên trong, có nội lực mạnh, tự bảo vệ được bản thân.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Nội lực mạnh, tự bảo vệ, có người phù hộ"},
+      {name:"Tật ách",   d:"Sức khỏe hồi phục tốt, được bảo hộ"},
+      {name:"Quan lộc",  d:"Có sự hỗ trợ ngầm trong sự nghiệp"},
+      {name:"Tài bạch",  d:"Có người giúp đỡ tài chính lúc khó khăn"},
+    ],
+    tohop:["Thai Phụ + Thiên Khôi: Quý nhân phù trợ đa tầng","Thai Phụ + Tả Phù: Được hỗ trợ toàn diện từ mọi phía"]
+  },
+  {
+    name:"Phong Cáo", zh:"封誥", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao phong tặng, sắc phong, danh hiệu. Người có Phong Cáo thường được phong tặng danh hiệu, khen thưởng chính thức, hoặc có danh phận rõ ràng trong xã hội.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Được phong tặng, có danh phận trong xã hội"},
+      {name:"Quan lộc",  d:"Nhận bằng khen, danh hiệu, khen thưởng"},
+      {name:"Phụ mẫu",  d:"Gia đình có danh giá, được xã hội công nhận"},
+      {name:"Phúc đức",  d:"Phúc từ danh phận và sự công nhận"},
+    ],
+    tohop:["Phong Cáo + Thiên Quan: Quan phong song cát, danh chức đủ đầy","Phong Cáo + Hóa Khoa: Danh tiếng được ghi nhận chính thức"]
+  },
+  {
+    name:"Thiên Y", zh:"天醫", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao y dược, chữa bệnh, sức khỏe tốt. Người có Thiên Y có thiên hướng y tế, dễ hồi phục bệnh tật, hợp nghề y dược, chăm sóc sức khỏe.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Có thiên hướng y tế, sức đề kháng tốt"},
+      {name:"Tật ách",   d:"Ít bệnh nặng, bệnh chóng khỏi"},
+      {name:"Quan lộc",  d:"Hợp nghề y, dược, chăm sóc sức khỏe"},
+      {name:"Phúc đức",  d:"Sức khỏe là phúc lớn nhất"},
+    ],
+    tohop:["Thiên Y + Thiên Lương: Y dược song cát, hợp nghề y tuyệt vời","Thiên Y + Hóa Lộc: Phát tài nhờ nghề y"]
+  },
+  {
+    name:"Phá Toái", zh:"破碎", loai:"Linh tinh", tinh:"Hung",
+    desc:"Sao tan vỡ, đổ vỡ, phá hủy. Người có Phá Toái thường gặp cảnh đổ vỡ trong các lĩnh vực — tình cảm, tài sản, sự nghiệp đều có thể tan vỡ bất ngờ.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Hay gặp cảnh đổ vỡ, khó giữ được lâu"},
+      {name:"Phu thê",   d:"Hôn nhân dễ đổ vỡ, tình cảm tan vỡ"},
+      {name:"Tài bạch",  d:"Tài sản dễ mất đột ngột, đổ bể"},
+      {name:"Điền trạch",d:"Nhà cửa bị phá hủy, tài sản khó giữ"},
+    ],
+    tohop:["Phá Toái + Phá Quân: Phá hủy gấp đôi, cực kỳ bất lợi","Phá Toái + Hóa Kỵ: Tan vỡ toàn diện khó cứu vãn"]
+  },
+  {
+    name:"Kiếp Sát", zh:"劫煞", loai:"Linh tinh", tinh:"Hung",
+    desc:"Sao kiếp nạn, tai họa dữ dội, cướp đoạt. Người có Kiếp Sát hay gặp tai kiếp bất ngờ như tai nạn, trộm cướp, mất của. Năm có Kiếp Sát chiếu Mệnh cần đặc biệt cẩn thận.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Hay gặp kiếp nạn, tai họa bất ngờ"},
+      {name:"Tài bạch",  d:"Bị cướp đoạt tài sản, mất của bất ngờ"},
+      {name:"Tật ách",   d:"Tai nạn nghiêm trọng, nguy hiểm tính mạng"},
+      {name:"Thiên di",  d:"Đi xa dễ gặp kiếp nạn, cần phòng tránh"},
+    ],
+    tohop:["Kiếp Sát + Địa Kiếp: Song kiếp hung hội, tai họa nặng","Kiếp Sát + Hỏa Tinh: Tai họa bất ngờ và dữ dội"]
+  },
+  {
+    name:"Đường Phù", zh:"唐符", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao phù hộ, bùa chú bảo vệ. Người có Đường Phù thường được che chở khỏi tà khí, tai ương. Có thiên hướng tâm linh và khả năng cảm nhận thế giới vô hình.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Được phù hộ, ít bị tà khí xâm phạm"},
+      {name:"Tật ách",   d:"Được bảo vệ sức khỏe về mặt tâm linh"},
+      {name:"Phúc đức",  d:"Duyên tâm linh sâu, có căn tu"},
+      {name:"Thiên di",  d:"Đi xa được phù hộ bình an"},
+    ],
+    tohop:["Đường Phù + Thiên Giải: Hóa giải và bảo vệ đồng thời","Đường Phù + Thiên Đức: Phúc đức và bảo hộ tâm linh"]
+  },
+  {
+    name:"Thiên Giải", zh:"天解", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao giải hạn, hóa giải tai ương từ trên trời. Người có Thiên Giải thường thoát khỏi các hạn nặng nhờ may mắn trời cho. Khác Giải Thần ở chỗ mang tính thiên khí.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Tai ương được hóa giải, hạn qua nhẹ nhàng"},
+      {name:"Tật ách",   d:"Bệnh tật được chữa khỏi nhờ may mắn"},
+      {name:"Quan lộc",  d:"Vượt qua khủng hoảng sự nghiệp dễ dàng"},
+      {name:"Tài bạch",  d:"Tài chính khó khăn nhưng thoát được"},
+    ],
+    tohop:["Thiên Giải + Nguyệt Giải: Song giải cát, mọi hạn đều thoát","Thiên Giải + Giải Thần: Hóa giải ba lớp, rất ít bị tai ương"]
+  },
+  {
+    name:"Nguyệt Giải", zh:"月解", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao giải hạn từ mặt trăng, hóa giải tai ương âm tính. Thường hóa giải các hạn liên quan đến phụ nữ, gia đình, sức khỏe. Đi cùng Thiên Giải thành song giải.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Hạn âm tính được hóa giải, gia đình bình an"},
+      {name:"Phu thê",   d:"Vượt qua khủng hoảng hôn nhân"},
+      {name:"Phụ mẫu",  d:"Bảo vệ cha mẹ khỏi tai họa"},
+      {name:"Tật ách",   d:"Bệnh tật liên quan phụ nữ được chữa lành"},
+    ],
+    tohop:["Nguyệt Giải + Thiên Giải: Song giải, hóa giải toàn diện","Nguyệt Giải + Thái Âm: Được mặt trăng bảo hộ"]
+  },
+  {
+    name:"Lưu Hà", zh:"流霞", loai:"Linh tinh", tinh:"Hung",
+    desc:"Sao máu me, thương tích, xuất huyết. Người có Lưu Hà trong lá số dễ gặp các vấn đề liên quan đến máu — tai nạn chảy máu, phẫu thuật, kinh nguyệt không đều (nữ).",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Dễ gặp thương tích, tai nạn liên quan máu"},
+      {name:"Tật ách",   d:"Bệnh xuất huyết, phẫu thuật, vấn đề về máu"},
+      {name:"Phu thê",   d:"Hôn nhân có đổ máu, đau đớn"},
+      {name:"Quan lộc",  d:"Sự nghiệp dễ có tai nạn nghề nghiệp"},
+    ],
+    tohop:["Lưu Hà + Kình Dương: Tai nạn dao kiếm, chảy máu nặng","Lưu Hà + Thiên Hình: Hình thương cùng lúc, rất nguy"]
+  },
+  {
+    name:"Quốc Ấn", zh:"國印", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao quyền lực nhà nước, ấn tín, chức vụ cao. Người có Quốc Ấn thường có duyên với quyền lực nhà nước, chính phủ, hoặc được giao ấn tín chức vụ quan trọng.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Duyên với quyền lực nhà nước, chức vị cao"},
+      {name:"Quan lộc",  d:"Được giao chức vụ quan trọng, ấn tín quyền hạn"},
+      {name:"Điền trạch",d:"Tài sản gắn liền với nhà nước, công quyền"},
+      {name:"Phụ mẫu",  d:"Gia đình có người làm quan, ảnh hưởng lớn"},
+    ],
+    tohop:["Quốc Ấn + Thiên Quan: Quyền lực nhà nước cực mạnh","Quốc Ấn + Hóa Quyền: Ấn tín và quyền lực song hành"]
+  },
+  {
+    name:"Đấu Quân", zh:"斗君", loai:"Phụ tinh", tinh:"Trung tính",
+    desc:"Sao chủ năm, điểm khởi đầu của lưu niên. Đấu Quân là sao đặc biệt dùng để xem lưu niên — vị trí của nó trong năm quyết định trọng tâm của năm đó.",
+    cungs:[
+      {name:"Mệnh",     d:"Năm tập trung vào bản thân, khởi đầu mới"},
+      {name:"Tài bạch", d:"Năm trọng tâm tài chính"},
+      {name:"Quan lộc", d:"Năm trọng tâm sự nghiệp, dễ thăng tiến"},
+      {name:"Phu thê",  d:"Năm trọng tâm tình duyên, hôn nhân"},
+    ],
+    tohop:["Đấu Quân + Hóa Lộc: Năm phát tài rõ rệt","Đấu Quân + Hóa Kỵ: Năm nhiều trở ngại, cần cẩn thận"]
+  },
+  {
+    name:"Thiên La", zh:"天羅", loai:"Linh tinh", tinh:"Hung",
+    desc:"Sao bẫy trời, bị ràng buộc, khó thoát. Thiên La (và Địa Võng) là cặp sao gây ra sự bị trói buộc, khó thoát khỏi hoàn cảnh. Thường ở cung Thìn (Thiên La) và Tuất (Địa Võng).",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Dễ bị ràng buộc bởi hoàn cảnh, khó thoát"},
+      {name:"Quan lộc",  d:"Bị giữ chân trong vị trí, khó thay đổi"},
+      {name:"Thiên di",  d:"Xuất ngoại gặp trở ngại, bị giữ lại"},
+      {name:"Tật ách",   d:"Bệnh dai dẳng, khó chữa dứt điểm"},
+    ],
+    tohop:["Thiên La + Địa Võng: Song la võng, bị vây hãm tứ phía","Thiên La + Hóa Kỵ: Ràng buộc không thể thoát"]
+  },
+  {
+    name:"Địa Võng", zh:"地網", loai:"Linh tinh", tinh:"Hung",
+    desc:"Sao lưới đất, bị vây hãm, mắc bẫy. Cùng cặp với Thiên La, Địa Võng đặc biệt gây ra các ràng buộc từ thực tế vật chất — nợ nần, pháp lý, tài sản bị siết.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Bị vây hãm bởi thực tế, khó thoát khỏi"},
+      {name:"Tài bạch",  d:"Tài sản bị siết, nợ nần khó thoát"},
+      {name:"Quan lộc",  d:"Sự nghiệp bị ràng buộc, khó phát triển"},
+      {name:"Phu thê",   d:"Hôn nhân như cái bẫy, khó thoát ra"},
+    ],
+    tohop:["Địa Võng + Thiên La: Bị vây hãm toàn diện","Địa Võng + Đà La: Ràng buộc dai dẳng, không lối thoát"]
+  },
+  {
+    name:"Thiên Tài", zh:"天才", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao tài năng thiên bẩm, thông minh xuất chúng. Người có Thiên Tài thường có năng khiếu đặc biệt trong một lĩnh vực nào đó, học nhanh hơn người thường.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Tài năng thiên bẩm, học gì cũng giỏi nhanh"},
+      {name:"Quan lộc",  d:"Thành công nhờ tài năng đặc biệt"},
+      {name:"Tử tức",   d:"Con cái thông minh, có năng khiếu"},
+      {name:"Phúc đức",  d:"Phúc từ tài năng, được trời phú cho"},
+    ],
+    tohop:["Thiên Tài + Văn Xương: Tài văn chương tuyệt đỉnh","Thiên Tài + Thiên Cơ: Trí thông minh và mưu lược song hành"]
+  },
+  {
+    name:"Thiên Thọ", zh:"天壽", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao trường thọ, sức khỏe bền, tuổi thọ cao. Người có Thiên Thọ thường sống lâu, sức khỏe tốt về lâu dài dù có thể lúc trẻ hay ốm đau.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Trường thọ, cuộc sống bền lâu"},
+      {name:"Tật ách",   d:"Sức khỏe bền, bệnh qua rồi hồi phục"},
+      {name:"Phúc đức",  d:"Phúc thọ đủ đầy, tuổi già an nhàn"},
+      {name:"Phụ mẫu",  d:"Cha mẹ sống thọ, gia đình trường thọ"},
+    ],
+    tohop:["Thiên Thọ + Thiên Lương: Phúc thọ song toàn, trường thọ","Thiên Thọ + Thiên Đồng: An nhàn và sống thọ đến già"]
+  },
+  {
+    name:"Thiên Thương", zh:"天傷", loai:"Linh tinh", tinh:"Hung",
+    desc:"Sao thương tổn, đau thương từ người khác. Người có Thiên Thương thường bị người khác làm tổn thương — phản bội, lừa dối, hoặc vô tình gây hại.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Hay bị người khác làm tổn thương, phản bội"},
+      {name:"Phu thê",   d:"Bị bạn đời làm đau, phản bội trong tình cảm"},
+      {name:"Huynh đệ",  d:"Bị anh em làm tổn thương, phản mặt"},
+      {name:"Quan lộc",  d:"Bị đồng nghiệp hoặc cấp trên gây hại"},
+    ],
+    tohop:["Thiên Thương + Thiên Sứ: Song thương hung, đau khổ chồng chất","Thiên Thương + Hóa Kỵ: Bị tổn thương sâu sắc và dai dẳng"]
+  },
+  {
+    name:"Thiên Sứ", zh:"天使", loai:"Linh tinh", tinh:"Hung",
+    desc:"Sao sứ giả tử thần, bệnh tật, tai ương đến gõ cửa. Thiên Sứ báo hiệu các vấn đề sức khỏe nghiêm trọng hoặc những bước ngoặt đau buồn trong cuộc đời.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Hay gặp bước ngoặt đau buồn, tai ương lớn"},
+      {name:"Tật ách",   d:"Bệnh nặng, tai nạn nghiêm trọng"},
+      {name:"Phụ mẫu",  d:"Cha mẹ dễ gặp bệnh nặng, mất sớm"},
+      {name:"Quan lộc",  d:"Sự nghiệp gặp bước ngoặt khủng hoảng"},
+    ],
+    tohop:["Thiên Sứ + Thiên Thương: Song hung, đau khổ và tai ương","Thiên Sứ + Bệnh Phù: Bệnh tật nghiêm trọng, cần chú ý"]
+  },
+  {
+    name:"Thiên Đức", zh:"天德", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao đức trời, hóa giải tai ương bằng âm đức. Người có Thiên Đức thường tích đức từ kiếp trước hoặc làm nhiều việc thiện, nhờ đó được trời che chở.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Có âm đức, được trời che chở, ít tai ương"},
+      {name:"Tật ách",   d:"Bệnh tật được hóa giải nhờ âm đức"},
+      {name:"Phúc đức",  d:"Đức độ sâu dày, được phúc báo tốt"},
+      {name:"Quan lộc",  d:"Được bảo hộ trong sự nghiệp"},
+    ],
+    tohop:["Thiên Đức + Nguyệt Đức: Song đức cát, âm đức dày như núi","Thiên Đức + Thiên Giải: Đức hóa giải tai ương triệt để"]
+  },
+  {
+    name:"Nguyệt Đức", zh:"月德", loai:"Phụ tinh", tinh:"Cát",
+    desc:"Sao đức mặt trăng, âm đức từ phụ nữ và tổ tiên. Người có Nguyệt Đức thường được phúc từ dòng họ mẹ, hoặc nhờ làm việc thiện cho phụ nữ và người yếu thế.",
+    cungs:[
+      {name:"Mệnh/Thân", d:"Âm đức từ dòng mẹ, được phúc báo bền"},
+      {name:"Phụ mẫu",  d:"Mẹ đức độ, dòng họ mẹ có phúc"},
+      {name:"Phúc đức",  d:"Phúc đức từ tổ tiên và tấm lòng thiện"},
+      {name:"Tật ách",   d:"Bệnh tật được hóa nhờ đức mẹ và dòng họ"},
+    ],
+    tohop:["Nguyệt Đức + Thiên Đức: Song đức, đức phúc viên mãn","Nguyệt Đức + Thái Âm: Âm đức và mẫu quyền tăng mạnh"]
+  },
+
+  // ── VÒNG TRƯỜNG SINH ──
+  {
+    name:"Trường Sinh", zh:"長生", loai:"Vòng Trường Sinh", tinh:"Cát",
+    desc:"Trạng thái khởi đầu tốt đẹp, sinh lực mạnh mẽ, tươi mới. Cung hoặc năm có Trường Sinh mang năng lượng khởi đầu mạnh, dễ thành công khi bắt đầu việc mới.",
+    cungs:[
+      {name:"Mệnh",     d:"Khởi đầu tốt, sinh lực dồi dào, tươi mới"},
+      {name:"Quan lộc", d:"Khởi nghiệp thuận lợi, bắt đầu sự nghiệp mới tốt"},
+      {name:"Tài bạch", d:"Phát tài từ đầu, tài lộc mới mẻ"},
+      {name:"Tật ách",  d:"Sức khỏe tốt, hồi phục nhanh"},
+    ],
+    tohop:["Trường Sinh + Hóa Lộc: Phát đạt từ đầu mạnh mẽ","Trường Sinh + Tử Vi: Quyền uy vững chắc ngay từ đầu"]
+  },
+  {
+    name:"Mộc Dục", zh:"沐浴", loai:"Vòng Trường Sinh", tinh:"Trung tính",
+    desc:"Trạng thái tắm rửa, còn non nớt, dễ bị cám dỗ. Mộc Dục mang năng lượng bất ổn, dễ sa ngã vào dục vọng, tình ái. Nhưng cũng là giai đoạn học hỏi phát triển.",
+    cungs:[
+      {name:"Mệnh",     d:"Dễ bị cám dỗ, non nớt, cần rèn luyện"},
+      {name:"Phu thê",  d:"Tình duyên phức tạp, đào hoa mạnh"},
+      {name:"Tài bạch", d:"Tiền bạc dễ tiêu xài bốc đồng"},
+      {name:"Quan lộc", d:"Sự nghiệp còn non, nhiều thử thách"},
+    ],
+    tohop:["Mộc Dục + Tham Lang: Đào hoa cực mạnh, dễ sa ngã","Mộc Dục + Hóa Kỵ: Giai đoạn non nớt gặp trở ngại lớn"]
+  },
+  {
+    name:"Quan Đới", zh:"冠帶", loai:"Vòng Trường Sinh", tinh:"Cát",
+    desc:"Trạng thái trưởng thành, đội mũ mặc áo, bắt đầu có danh phận. Quan Đới mang năng lượng của sự trưởng thành, bắt đầu được xã hội công nhận.",
+    cungs:[
+      {name:"Mệnh",     d:"Trưởng thành, được công nhận, có danh phận"},
+      {name:"Quan lộc", d:"Được bổ nhiệm chức vụ, có danh trong nghề"},
+      {name:"Phụ mẫu",  d:"Bước vào giai đoạn được gia đình tin tưởng"},
+      {name:"Tài bạch", d:"Bắt đầu tích lũy tài sản"},
+    ],
+    tohop:["Quan Đới + Hóa Quyền: Quyền lực và danh phận cùng lúc","Quan Đới + Văn Xương: Học vấn được công nhận"]
+  },
+  {
+    name:"Lâm Quan", zh:"臨官", loai:"Vòng Trường Sinh", tinh:"Cát",
+    desc:"Trạng thái nhậm chức, đến giai đoạn chín muồi, sắp đạt đỉnh. Lâm Quan mang năng lượng mạnh mẽ, sự nghiệp đang lên, chín muồi để thành công.",
+    cungs:[
+      {name:"Mệnh",     d:"Sự nghiệp đang lên, chín muồi, quyền lực tăng"},
+      {name:"Quan lộc", d:"Nhận chức vụ quan trọng, sự nghiệp đỉnh cao"},
+      {name:"Tài bạch", d:"Tài lộc chín muồi, thu nhập tăng vọt"},
+      {name:"Phu thê",  d:"Hôn nhân chín muồi, sẵn sàng cam kết"},
+    ],
+    tohop:["Lâm Quan + Hóa Lộc: Tài lộc và quyền lực đồng thời đạt đỉnh","Lâm Quan + Tử Vi: Đế vương phong cách, quyền uy tột đỉnh"]
+  },
+  {
+    name:"Đế Vượng", zh:"帝旺", loai:"Vòng Trường Sinh", tinh:"Cát",
+    desc:"Trạng thái đỉnh cao, cực thịnh, vương giả. Đế Vượng là trạng thái mạnh nhất trong vòng Trường Sinh. Mọi thứ đều ở đỉnh cao — quyền lực, tài lộc, sức khỏe.",
+    cungs:[
+      {name:"Mệnh",     d:"Đỉnh cao của đời, quyền lực tột cùng"},
+      {name:"Quan lộc", d:"Sự nghiệp đỉnh cao, không ai sánh kịp"},
+      {name:"Tài bạch", d:"Giàu có cực điểm, tài sản tột đỉnh"},
+      {name:"Tật ách",  d:"Sức khỏe sung mãn, tràn đầy năng lượng"},
+    ],
+    tohop:["Đế Vượng + Tử Vi: Đế vương thực sự, quyền lực tối cao","Đế Vượng + Hóa Lộc: Phú quý cực điểm, đỉnh cao sự nghiệp"]
+  },
+  {
+    name:"Suy", zh:"衰", loai:"Vòng Trường Sinh", tinh:"Trung tính",
+    desc:"Trạng thái suy giảm, sau đỉnh cao. Sau Đế Vượng là Suy — không có nghĩa là tệ, mà là bắt đầu giai đoạn bình ổn, bớt hào quang, trở về trạng thái bình thường.",
+    cungs:[
+      {name:"Mệnh",     d:"Sau giai đoạn đỉnh cao, trở về bình thường"},
+      {name:"Quan lộc", d:"Sự nghiệp ổn định, không còn tăng trưởng mạnh"},
+      {name:"Tài bạch", d:"Tài lộc bình ổn, không tăng đột biến"},
+      {name:"Tật ách",  d:"Sức khỏe bắt đầu cần chú ý hơn"},
+    ],
+    tohop:["Suy + Hóa Kỵ: Suy giảm và trở ngại cùng lúc, cần thận trọng","Suy + Lộc Tồn: Giữ được tài sản dù đang suy"]
+  },
+  {
+    name:"Bệnh", zh:"病", loai:"Vòng Trường Sinh", tinh:"Hung",
+    desc:"Trạng thái ốm yếu, sức lực giảm sút. Bệnh trong vòng Trường Sinh báo hiệu giai đoạn sức khỏe hoặc vận khí yếu, dễ gặp trở ngại về thể chất và tinh thần.",
+    cungs:[
+      {name:"Mệnh",     d:"Sức lực yếu, hay ốm đau, vận khí thấp"},
+      {name:"Tật ách",  d:"Dễ mắc bệnh, sức đề kháng kém"},
+      {name:"Quan lộc", d:"Sự nghiệp ì ạch, khó tiến triển"},
+      {name:"Tài bạch", d:"Tài chính ốm yếu, dễ thất thu"},
+    ],
+    tohop:["Bệnh + Hóa Kỵ: Bệnh tật nghiêm trọng, cần chú ý sức khỏe","Bệnh + Thiên Y: Dù bệnh vẫn chóng hồi phục"]
+  },
+  {
+    name:"Tử", zh:"死", loai:"Vòng Trường Sinh", tinh:"Hung",
+    desc:"Trạng thái tĩnh lặng, chấm dứt một chu kỳ. Tử không nhất thiết là chết — mà là kết thúc một giai đoạn, cần buông bỏ cái cũ để chuẩn bị cho sự tái sinh.",
+    cungs:[
+      {name:"Mệnh",     d:"Kết thúc chu kỳ, cần buông bỏ, chuyển hóa"},
+      {name:"Quan lộc", d:"Sự nghiệp đóng lại, cần tìm hướng mới"},
+      {name:"Phu thê",  d:"Tình cảm nguội lạnh, một giai đoạn kết thúc"},
+      {name:"Tài bạch", d:"Nguồn thu cũ cạn kiệt, cần khai thác mới"},
+    ],
+    tohop:["Tử + Phá Quân: Phá hủy để tái sinh, cách mạng","Tử + Thiên Lương: Chuyển hóa nhẹ nhàng, an nhiên"]
+  },
+  {
+    name:"Mộ", zh:"墓", loai:"Vòng Trường Sinh", tinh:"Trung tính",
+    desc:"Trạng thái thu tàng, lưu giữ, bảo tồn. Mộ là kho chứa — có thể là tích lũy hoặc bị chôn vùi. Đắc địa thì giàu có tích lũy, thất địa thì bị chôn vùi khó thoát.",
+    cungs:[
+      {name:"Mệnh",     d:"Thích tích lũy, cất giữ, nhưng dễ bảo thủ"},
+      {name:"Tài bạch", d:"Tiền bạc được tích lũy, giữ được của"},
+      {name:"Quan lộc", d:"Sự nghiệp ổn định nhưng ít thay đổi"},
+      {name:"Điền trạch",d:"Tài sản bất động sản nhiều, giữ được"},
+    ],
+    tohop:["Mộ + Hóa Lộc: Tài sản tích lũy lớn, kho đầy","Mộ + Hóa Kỵ: Bị chôn vùi, khó thoát khỏi hoàn cảnh"]
+  },
+  {
+    name:"Tuyệt", zh:"絕", loai:"Vòng Trường Sinh", tinh:"Hung",
+    desc:"Trạng thái tuyệt diệt, hoàn toàn rỗng không. Tuyệt là khoảng không gian trước khi tái sinh — mọi thứ tan biến để chuẩn bị cho chu kỳ mới. Dễ gặp mất mát trắng tay.",
+    cungs:[
+      {name:"Mệnh",     d:"Mất mát trắng tay, nhưng là tiền đề tái sinh"},
+      {name:"Tài bạch", d:"Tài chính mất sạch, cần bắt đầu từ đầu"},
+      {name:"Quan lộc", d:"Sự nghiệp đứt đoạn, cần tìm hướng hoàn toàn mới"},
+      {name:"Phu thê",  d:"Tình cảm hoàn toàn chấm dứt, chia tay"},
+    ],
+    tohop:["Tuyệt + Phá Quân: Phá hủy hoàn toàn để bắt đầu lại","Tuyệt + Giải Thần: Tuyệt cảnh được hóa giải, thoát nạn"]
+  },
+  {
+    name:"Thai", zh:"胎", loai:"Vòng Trường Sinh", tinh:"Trung tính",
+    desc:"Trạng thái thai nghén, bắt đầu hình thành. Thai là mầm mống của chu kỳ mới — ý tưởng đang được ấp ủ, kế hoạch đang hình thành, chưa thể hiện ra bên ngoài.",
+    cungs:[
+      {name:"Mệnh",     d:"Ý tưởng đang ấp ủ, tiềm năng chưa phát lộ"},
+      {name:"Tử tức",   d:"Sinh con, mang thai thuận lợi"},
+      {name:"Quan lộc", d:"Kế hoạch đang hình thành, chưa thực hiện"},
+      {name:"Tài bạch", d:"Tiền bạc đang tích lũy ngầm, chưa phát"},
+    ],
+    tohop:["Thai + Hóa Lộc: Tiềm năng lớn sắp phát lộ","Thai + Tử Vi: Mầm mống quyền uy đang hình thành"]
+  },
+  {
+    name:"Dưỡng", zh:"養", loai:"Vòng Trường Sinh", tinh:"Cát",
+    desc:"Trạng thái nuôi dưỡng, chăm sóc, phục hồi. Dưỡng là giai đoạn chuẩn bị trước khi chào đời — được nuôi nấng, học hỏi, hồi phục để sẵn sàng cho chu kỳ mới.",
+    cungs:[
+      {name:"Mệnh",     d:"Được nuôi dưỡng, hồi phục, chuẩn bị bước mới"},
+      {name:"Tật ách",  d:"Bệnh đang hồi phục, sức khỏe dần tốt lên"},
+      {name:"Tài bạch", d:"Tài lộc đang được tích lũy, chờ phát"},
+      {name:"Quan lộc", d:"Đang học hỏi, trau dồi để sẵn sàng"},
+    ],
+    tohop:["Dưỡng + Thiên Y: Hồi phục hoàn toàn, sức khỏe tái sinh","Dưỡng + Trường Sinh: Chu kỳ mới tốt đẹp sắp bắt đầu"]
+  },
+
+  // ── VÒNG THÁI TUẾ ──
+  {
+    name:"Thái Tuế", zh:"太歲", loai:"Vòng Thái Tuế", tinh:"Hung",
+    desc:"Sao chủ năm, uy quyền nhưng cũng gây trở ngại. Năm có Thái Tuế vào Mệnh thường gặp biến động lớn — có thể tốt hoặc xấu tùy lá số. Tránh xung phạm Thái Tuế.",
+    cungs:[
+      {name:"Mệnh",     d:"Năm biến động lớn, không nên xung đột"},
+      {name:"Quan lộc", d:"Sự nghiệp có thể thay đổi lớn"},
+      {name:"Tài bạch", d:"Tài chính biến động, cẩn thận đầu tư"},
+      {name:"Thiên di", d:"Di chuyển gặp trở ngại, hạn chế xuất ngoại"},
+    ],
+    tohop:["Thái Tuế + Hóa Kỵ: Năm rất hung, nhiều biến cố lớn","Thái Tuế + Hóa Lộc: Biến động nhưng có cơ hội tốt"]
+  },
+  {
+    name:"Thiếu Dương", zh:"少陽", loai:"Vòng Thái Tuế", tinh:"Cát",
+    desc:"Sao dương khí đang lên, tươi sáng, phát triển. Người có Thiếu Dương thường gặp giai đoạn tươi sáng, vận khí đang phát triển lên.",
+    cungs:[
+      {name:"Mệnh",     d:"Vận khí đang lên, tươi sáng, thuận lợi"},
+      {name:"Quan lộc", d:"Sự nghiệp phát triển tốt"},
+      {name:"Tài bạch", d:"Tài lộc đang tăng"},
+      {name:"Tật ách",  d:"Sức khỏe tốt, dương khí mạnh"},
+    ],
+    tohop:["Thiếu Dương + Hóa Lộc: Phát tài trong giai đoạn tươi sáng","Thiếu Dương + Thái Dương: Dương khí cực mạnh, vận đang lên"]
+  },
+  {
+    name:"Tang Môn", zh:"喪門", loai:"Vòng Thái Tuế", tinh:"Hung",
+    desc:"Sao tang ma, đau buồn, mất người thân. Năm có Tang Môn dễ gặp tin buồn về người thân, đám tang. Cần đặc biệt chú ý sức khỏe người lớn tuổi trong gia đình.",
+    cungs:[
+      {name:"Mệnh",     d:"Năm dễ gặp tang sự, tin buồn gia đình"},
+      {name:"Phụ mẫu",  d:"Cha mẹ dễ có bệnh hoặc mất trong năm"},
+      {name:"Huynh đệ", d:"Anh em dễ gặp họa, cần chú ý"},
+      {name:"Phúc đức", d:"Tâm trạng u ám, nhiều lo lắng"},
+    ],
+    tohop:["Tang Môn + Bạch Hổ: Song hung, tang sự và tai họa","Tang Môn + Hóa Kỵ: Tang sự chắc chắn, mất mát lớn"]
+  },
+  {
+    name:"Thiếu Âm", zh:"少陰", loai:"Vòng Thái Tuế", tinh:"Cát",
+    desc:"Sao âm khí nhẹ nhàng, nội tâm, tinh tế. Thiếu Âm mang năng lượng mềm mại, phù hợp cho các hoạt động nội tâm, nghiên cứu, tâm linh.",
+    cungs:[
+      {name:"Mệnh",     d:"Giai đoạn nội tâm, phù hợp học hỏi"},
+      {name:"Phúc đức", d:"Tâm hồn bình an, thích tĩnh tâm"},
+      {name:"Quan lộc", d:"Phù hợp công việc nghiên cứu, sáng tạo"},
+      {name:"Phu thê",  d:"Tình cảm nhẹ nhàng, sâu lắng"},
+    ],
+    tohop:["Thiếu Âm + Thái Âm: Âm khí song toàn, nội tâm sâu","Thiếu Âm + Thiên Cơ: Trí tuệ và tâm hồn hòa hợp"]
+  },
+  {
+    name:"Quan Phù", zh:"官符", loai:"Vòng Thái Tuế", tinh:"Hung",
+    desc:"Sao kiện tụng, pháp lý, tranh chấp. Năm có Quan Phù dễ dính líu kiện tụng, tranh chấp pháp lý, bị cơ quan công quyền làm phiền. Cần tránh ký kết hợp đồng rủi ro.",
+    cungs:[
+      {name:"Mệnh",     d:"Năm dễ gặp kiện tụng, rắc rối pháp lý"},
+      {name:"Quan lộc", d:"Sự nghiệp gặp rắc rối pháp lý, tranh chấp"},
+      {name:"Điền trạch",d:"Tranh chấp nhà đất, bất động sản"},
+      {name:"Huynh đệ", d:"Tranh chấp với anh em hoặc đối tác"},
+    ],
+    tohop:["Quan Phù + Thiên Hình: Kiện tụng và hình phạt cùng lúc","Quan Phù + Hóa Kỵ: Thua kiện, tổn thất pháp lý nặng"]
+  },
+  {
+    name:"Tử Phù", zh:"死符", loai:"Vòng Thái Tuế", tinh:"Hung",
+    desc:"Sao chết chóc, bệnh tật, suy sụp. Năm có Tử Phù cần đặc biệt chú ý sức khỏe, tránh nơi nguy hiểm, hạn chế phẫu thuật không cần thiết.",
+    cungs:[
+      {name:"Mệnh",     d:"Năm cần đặc biệt chú ý sức khỏe, tránh nguy"},
+      {name:"Tật ách",  d:"Bệnh nặng, nguy hiểm tính mạng trong năm"},
+      {name:"Phụ mẫu",  d:"Cha mẹ có nguy cơ bệnh nặng"},
+      {name:"Quan lộc", d:"Sự nghiệp suy sụp, mất việc"},
+    ],
+    tohop:["Tử Phù + Tang Môn: Song hung, năm rất nhiều tang sự","Tử Phù + Hóa Kỵ: Nguy hiểm tính mạng, cần hết sức cẩn thận"]
+  },
+  {
+    name:"Tuế Phá", zh:"歲破", loai:"Vòng Thái Tuế", tinh:"Hung",
+    desc:"Sao phá năm, đổ vỡ, tan vỡ. Cung đối diện với Thái Tuế là Tuế Phá — năm nào bị xung thì tất cả cung đó đều bị phá. Tránh mọi quyết định lớn khi Tuế Phá chiếu.",
+    cungs:[
+      {name:"Mệnh",     d:"Năm đổ vỡ, mất mát, tránh quyết định lớn"},
+      {name:"Tài bạch", d:"Tài sản bị phá, mất tiền không lường"},
+      {name:"Phu thê",  d:"Hôn nhân rạn nứt, đổ vỡ"},
+      {name:"Quan lộc", d:"Sự nghiệp bị phá, mất vị trí"},
+    ],
+    tohop:["Tuế Phá + Hóa Kỵ: Phá và kỵ cùng lúc, tổn thất cực lớn","Tuế Phá + Phá Quân: Phá tan hoang, cần bắt đầu lại"]
+  },
+  {
+    name:"Long Đức", zh:"龍德", loai:"Vòng Thái Tuế", tinh:"Cát",
+    desc:"Sao rồng đức, phúc lành, may mắn. Năm có Long Đức mang lại vận may, được quý nhân giúp đỡ, sự nghiệp và tài lộc thuận lợi.",
+    cungs:[
+      {name:"Mệnh",     d:"Năm may mắn, được quý nhân giúp đỡ"},
+      {name:"Quan lộc", d:"Sự nghiệp thuận, được cất nhắc"},
+      {name:"Tài bạch", d:"Tài lộc tốt, đầu tư thuận lợi"},
+      {name:"Thiên di", d:"Xuất ngoại gặp may, gặp quý nhân xa"},
+    ],
+    tohop:["Long Đức + Hóa Lộc: Phúc lộc song toàn trong năm","Long Đức + Thiên Khôi: Quý nhân và phúc đức cùng lúc"]
+  },
+  {
+    name:"Bạch Hổ", zh:"白虎", loai:"Vòng Thái Tuế", tinh:"Hung",
+    desc:"Sao bạch hổ, tai nạn, máu me. Năm có Bạch Hổ dễ gặp tai nạn, thương tích, máu me. Cũng có thể báo hiệu tang sự, đặc biệt khi cùng Tang Môn.",
+    cungs:[
+      {name:"Mệnh",     d:"Năm dễ tai nạn, thương tích, cần đề phòng"},
+      {name:"Tật ách",  d:"Bệnh liên quan đến máu, phẫu thuật"},
+      {name:"Quan lộc", d:"Công việc nguy hiểm, dễ xảy ra tai nạn"},
+      {name:"Thiên di", d:"Đi xa dễ tai nạn, hạn chế đi lại"},
+    ],
+    tohop:["Bạch Hổ + Tang Môn: Song hung, tang và tai nạn","Bạch Hổ + Kình Dương: Tai nạn dao kiếm, thương tích nặng"]
+  },
+  {
+    name:"Phúc Đức", zh:"福德", loai:"Vòng Thái Tuế", tinh:"Cát",
+    desc:"Sao phúc đức trong vòng Thái Tuế, may mắn và bình an. Năm có Phúc Đức mang lại phúc lành, tâm bình an, gia đình hạnh phúc.",
+    cungs:[
+      {name:"Mệnh",     d:"Năm phúc lành, tâm an, gia đình hòa thuận"},
+      {name:"Phúc đức", d:"Phúc đức tăng gấp đôi trong năm"},
+      {name:"Tài bạch", d:"Tài lộc bình ổn, đủ dùng"},
+      {name:"Tật ách",  d:"Sức khỏe tốt, ít bệnh tật"},
+    ],
+    tohop:["Phúc Đức + Thiên Đồng: Phúc hỷ song toàn","Phúc Đức + Hóa Lộc: Năm may mắn và phúc lộc dồi dào"]
+  },
+  {
+    name:"Điếu Khách", zh:"弔客", loai:"Vòng Thái Tuế", tinh:"Hung",
+    desc:"Sao đi viếng đám ma, tang sự. Điếu Khách báo hiệu năm phải đi dự nhiều đám tang, gặp tin buồn. Dễ gặp cảnh chia ly, mất mát người thân hoặc bạn bè.",
+    cungs:[
+      {name:"Mệnh",     d:"Năm hay đi đám tang, gặp tin buồn"},
+      {name:"Phụ mẫu",  d:"Dễ mất cha mẹ hoặc người lớn tuổi"},
+      {name:"Huynh đệ", d:"Anh em bạn bè gặp tai họa, mất mát"},
+      {name:"Phúc đức", d:"Tâm trạng u buồn, khó tìm niềm vui"},
+    ],
+    tohop:["Điếu Khách + Tang Môn: Song tang, tang sự rất nặng","Điếu Khách + Hóa Kỵ: Mất người thân quan trọng"]
+  },
+  {
+    name:"Trực Phù", zh:"直符", loai:"Vòng Thái Tuế", tinh:"Trung tính",
+    desc:"Sao trực tiếp phù trợ, hỗ trợ chính diện. Trực Phù mang năng lượng trực tiếp, những gì diễn ra đều rõ ràng, công khai, không ẩn giấu.",
+    cungs:[
+      {name:"Mệnh",     d:"Mọi việc diễn ra công khai, rõ ràng"},
+      {name:"Quan lộc", d:"Sự nghiệp phát triển công khai, được biết đến"},
+      {name:"Tài bạch", d:"Tài chính rõ ràng, minh bạch"},
+      {name:"Phu thê",  d:"Tình cảm công khai, không ẩn giấu"},
+    ],
+    tohop:["Trực Phù + Hóa Lộc: Phát tài công khai, mọi người biết","Trực Phù + Hóa Kỵ: Rắc rối được phơi bày công khai"]
+  },
+
+  // ── VÒNG BÁC SĨ ──
+  {
+    name:"Bác Sĩ", zh:"博士", loai:"Vòng Bác Sĩ", tinh:"Cát",
+    desc:"Sao học giả, trí tuệ, tài năng. Người có Bác Sĩ thường thông minh, có kiến thức uyên thâm, được người khác tìm kiếm để tư vấn và học hỏi.",
+    cungs:[
+      {name:"Mệnh",     d:"Thông minh, kiến thức rộng, được tôn trọng"},
+      {name:"Quan lộc", d:"Thành công nhờ kiến thức, làm cố vấn"},
+      {name:"Phụ mẫu",  d:"Được giáo dục tốt, gia đình coi trọng học vấn"},
+      {name:"Huynh đệ", d:"Anh em đều thông minh, ham học"},
+    ],
+    tohop:["Bác Sĩ + Văn Xương: Học vấn tột đỉnh, uyên bác","Bác Sĩ + Hóa Khoa: Danh tiếng học giả được công nhận"]
+  },
+  {
+    name:"Lực Sĩ", zh:"力士", loai:"Vòng Bác Sĩ", tinh:"Trung tính",
+    desc:"Sao dũng lực, thể lực, cứng rắn. Người có Lực Sĩ thường có sức mạnh thể chất hoặc ý chí, phù hợp công việc đòi hỏi sức lực, thể thao, quân sự.",
+    cungs:[
+      {name:"Mệnh",     d:"Thể lực tốt, ý chí mạnh, cứng rắn"},
+      {name:"Tật ách",  d:"Sức khỏe thể chất tốt, ít bệnh"},
+      {name:"Quan lộc", d:"Hợp nghề đòi hỏi sức lực, thể thao"},
+      {name:"Thiên di", d:"Di chuyển nhiều, hoạt động năng động"},
+    ],
+    tohop:["Lực Sĩ + Thất Sát: Dũng sĩ thực sự, chiến đấu mạnh","Lực Sĩ + Vũ Khúc: Sức mạnh và tài lộc cùng nhau"]
+  },
+  {
+    name:"Thanh Long", zh:"青龍", loai:"Vòng Bác Sĩ", tinh:"Cát",
+    desc:"Sao rồng xanh, tài lộc, may mắn. Thanh Long mang lại tài lộc và may mắn, đặc biệt trong kinh doanh và đầu tư.",
+    cungs:[
+      {name:"Mệnh",     d:"May mắn, tài lộc đến, gặp cơ hội tốt"},
+      {name:"Tài bạch", d:"Phát tài, đầu tư thuận lợi"},
+      {name:"Quan lộc", d:"Sự nghiệp phát triển, thăng tiến"},
+      {name:"Thiên di", d:"Gặp may ở nơi xa, cơ hội từ ngoại"},
+    ],
+    tohop:["Thanh Long + Hóa Lộc: Tài lộc song toàn, phát đại","Thanh Long + Lộc Tồn: Tài sản tích lũy nhanh chóng"]
+  },
+  {
+    name:"Tiểu Hao", zh:"小耗", loai:"Vòng Bác Sĩ", tinh:"Hung",
+    desc:"Sao hao tổn nhỏ, tiêu xài vặt, hao của vặt. Tiểu Hao gây ra những hao tổn nhỏ nhặt nhưng liên tục, khiến tài sản dần dần hao hụt.",
+    cungs:[
+      {name:"Mệnh",     d:"Hay tiêu xài vặt, hao của vặt không đáng"},
+      {name:"Tài bạch", d:"Tiền bạc hao tổn nhỏ liên tục"},
+      {name:"Điền trạch",d:"Nhà cửa cần sửa chữa nhỏ liên tục"},
+      {name:"Tật ách",  d:"Bệnh vặt, chi phí y tế lặt vặt"},
+    ],
+    tohop:["Tiểu Hao + Đại Hao: Song hao, tài sản hao tổn lớn","Tiểu Hao + Hóa Kỵ: Hao tổn không dừng, tài chính bất ổn"]
+  },
+  {
+    name:"Tướng Quân", zh:"將軍", loai:"Vòng Bác Sĩ", tinh:"Cát",
+    desc:"Sao tướng lĩnh, chỉ huy, quyết đoán. Người có Tướng Quân thường có phong thái lãnh đạo, quyết đoán, hợp vị trí chỉ huy và quản lý.",
+    cungs:[
+      {name:"Mệnh",     d:"Phong thái lãnh đạo, quyết đoán, uy nghiêm"},
+      {name:"Quan lộc", d:"Được thăng chức chỉ huy, lãnh đạo tốt"},
+      {name:"Huynh đệ", d:"Có uy với anh em, được kính nể"},
+      {name:"Tài bạch", d:"Tài chính mạnh mẽ, không ngại chi tiêu"},
+    ],
+    tohop:["Tướng Quân + Vũ Khúc: Tướng và tài song hành","Tướng Quân + Hóa Quyền: Quyền lực lãnh đạo cực mạnh"]
+  },
+  {
+    name:"Tấu Thư", zh:"奏書", loai:"Vòng Bác Sĩ", tinh:"Cát",
+    desc:"Sao văn thư, hành chính, giấy tờ. Người có Tấu Thư thường giỏi xử lý giấy tờ, hành chính, hợp nghề văn phòng và quản lý hành chính.",
+    cungs:[
+      {name:"Mệnh",     d:"Giỏi văn bản, hành chính, giấy tờ"},
+      {name:"Quan lộc", d:"Thăng tiến nhờ tài văn bản, hành chính"},
+      {name:"Phụ mẫu",  d:"Được tài liệu, di chúc, giấy tờ thuận lợi"},
+      {name:"Tài bạch", d:"Thu nhập từ công việc văn phòng"},
+    ],
+    tohop:["Tấu Thư + Văn Xương: Tài văn bản và học vấn kết hợp","Tấu Thư + Hóa Khoa: Danh tiếng nhờ tài văn thư"]
+  },
+  {
+    name:"Phi Liêm", zh:"飛廉", loai:"Vòng Bác Sĩ", tinh:"Hung",
+    desc:"Sao phi liêm, di chuyển bất thường, tai họa bất ngờ khi di chuyển. Người có Phi Liêm hay gặp tai họa khi đi lại, thay đổi nơi ở.",
+    cungs:[
+      {name:"Mệnh",     d:"Hay gặp tai họa khi di chuyển"},
+      {name:"Thiên di",  d:"Xuất ngoại dễ gặp nạn, cần thận trọng"},
+      {name:"Quan lộc",  d:"Sự nghiệp bất ổn do di chuyển nhiều"},
+      {name:"Tật ách",   d:"Tai nạn giao thông, bệnh khi đi xa"},
+    ],
+    tohop:["Phi Liêm + Hỏa Tinh: Tai nạn giao thông dữ dội","Phi Liêm + Hóa Kỵ: Di chuyển gặp họa nặng"]
+  },
+  {
+    name:"Hỷ Thần", zh:"喜神", loai:"Vòng Bác Sĩ", tinh:"Cát",
+    desc:"Sao hỷ sự, vui mừng, tin tốt. Người có Hỷ Thần thường gặp tin vui, hỷ sự, niềm vui đến bất ngờ.",
+    cungs:[
+      {name:"Mệnh",     d:"Hay gặp tin vui, niềm vui bất ngờ"},
+      {name:"Phu thê",  d:"Tin vui hôn nhân, tình cảm vui vẻ"},
+      {name:"Tử tức",   d:"Tin vui về con cái"},
+      {name:"Tài bạch", d:"Tài lộc đến bất ngờ, may mắn"},
+    ],
+    tohop:["Hỷ Thần + Hồng Loan: Song hỷ, tin vui chồng tin vui","Hỷ Thần + Hóa Lộc: Tài lộc và hỷ sự cùng đến"]
+  },
+  {
+    name:"Bệnh Phù", zh:"病符", loai:"Vòng Bác Sĩ", tinh:"Hung",
+    desc:"Sao bệnh tật, sức khỏe kém. Năm có Bệnh Phù dễ gặp bệnh tật, sức khỏe suy giảm. Cần khám sức khỏe định kỳ và chú ý giữ gìn.",
+    cungs:[
+      {name:"Mệnh",     d:"Năm hay ốm đau, sức khỏe suy giảm"},
+      {name:"Tật ách",  d:"Bệnh nặng, cần khám và điều trị sớm"},
+      {name:"Phụ mẫu",  d:"Cha mẹ dễ ốm đau trong năm"},
+      {name:"Tài bạch", d:"Chi phí y tế nhiều, tốn kém sức khỏe"},
+    ],
+    tohop:["Bệnh Phù + Hóa Kỵ: Bệnh nặng khó chữa","Bệnh Phù + Thiên Y: Bệnh nhưng chóng hồi phục"]
+  },
+  {
+    name:"Đại Hao", zh:"大耗", loai:"Vòng Bác Sĩ", tinh:"Hung",
+    desc:"Sao hao tổn lớn, mất của nhiều. Khác Tiểu Hao ở mức độ — Đại Hao gây ra mất mát lớn, có thể mất nhà, mất xe, mất kinh doanh.",
+    cungs:[
+      {name:"Mệnh",     d:"Năm mất mát lớn, hao của nặng"},
+      {name:"Tài bạch", d:"Mất tiền lớn, tài sản hao hụt nghiêm trọng"},
+      {name:"Điền trạch",d:"Mất nhà, mất đất, bất động sản hao tổn"},
+      {name:"Quan lộc", d:"Kinh doanh thua lỗ lớn"},
+    ],
+    tohop:["Đại Hao + Tiểu Hao: Song hao, mất từ lớn đến nhỏ","Đại Hao + Hóa Kỵ: Mất trắng tài sản"]
+  },
+  {
+    name:"Phục Binh", zh:"伏兵", loai:"Vòng Bác Sĩ", tinh:"Hung",
+    desc:"Sao mai phục, kẻ thù ẩn, nguy hiểm tiềm ẩn. Người có Phục Binh hay bị kẻ thù hoặc đối thủ tấn công bất ngờ từ phía không ngờ tới.",
+    cungs:[
+      {name:"Mệnh",     d:"Bị tấn công bất ngờ, có kẻ thù ẩn"},
+      {name:"Quan lộc", d:"Bị đồng nghiệp phá hoại ngầm"},
+      {name:"Huynh đệ", d:"Bị người thân phản bội ngầm"},
+      {name:"Tài bạch", d:"Bị cướp đoạt tài sản bất ngờ"},
+    ],
+    tohop:["Phục Binh + Quan Phủ: Kẻ thù và pháp lý cùng lúc","Phục Binh + Hóa Kỵ: Bị tấn công ngầm gây tổn thất lớn"]
+  },
+  {
+    name:"Quan Phủ", zh:"官府", loai:"Vòng Bác Sĩ", tinh:"Hung",
+    desc:"Sao cơ quan công quyền, rắc rối hành chính. Người có Quan Phủ hay bị cơ quan nhà nước làm phiền, bị thanh tra, kiểm tra, hoặc gặp rắc rối hành chính.",
+    cungs:[
+      {name:"Mệnh",     d:"Hay bị cơ quan nhà nước làm phiền"},
+      {name:"Quan lộc", d:"Bị thanh tra, kiểm tra công việc"},
+      {name:"Tài bạch", d:"Bị cơ quan thuế, tài chính nhà nước làm khó"},
+      {name:"Điền trạch",d:"Rắc rối giấy tờ nhà đất, quy hoạch"},
+    ],
+    tohop:["Quan Phủ + Quan Phù: Song quan, pháp lý và hành chính rắc rối","Quan Phủ + Hóa Kỵ: Thua kiện, bị nhà nước xử phạt"]
+  },
+
+  // ── VÒNG TƯỚNG TINH ──
+  {
+    name:"Tướng Tinh", zh:"將星", loai:"Vòng Tướng Tinh", tinh:"Cát",
+    desc:"Sao tướng lĩnh, uy quyền, lãnh đạo. Người có Tướng Tinh thường có tài lãnh đạo bẩm sinh, dễ nắm quyền chỉ huy và được người khác phục tùng.",
+    cungs:[
+      {name:"Mệnh",     d:"Tài lãnh đạo bẩm sinh, dễ nắm quyền"},
+      {name:"Quan lộc", d:"Thăng tiến lên vị trí chỉ huy cao nhất"},
+      {name:"Huynh đệ", d:"Là đầu tàu trong anh em, bạn bè"},
+      {name:"Thiên di",  d:"Uy danh lan rộng, được biết đến nhiều nơi"},
+    ],
+    tohop:["Tướng Tinh + Vũ Khúc: Tướng và tài song hành, oai hùng","Tướng Tinh + Hóa Quyền: Quyền lực lãnh đạo tột đỉnh"]
+  },
+  {
+    name:"Phan An", zh:"攀鞍", loai:"Vòng Tướng Tinh", tinh:"Cát",
+    desc:"Sao leo thang, thăng tiến, vươn lên. Người có Phan An thường có khả năng leo thang địa vị, vươn lên từ vị trí thấp đến cao một cách bền vững.",
+    cungs:[
+      {name:"Mệnh",     d:"Từ thấp vươn cao, thăng tiến bền vững"},
+      {name:"Quan lộc", d:"Leo thang sự nghiệp ổn định"},
+      {name:"Tài bạch", d:"Từ nghèo vươn lên giàu có từng bước"},
+      {name:"Phụ mẫu",  d:"Vượt qua xuất thân, tự lực vươn lên"},
+    ],
+    tohop:["Phan An + Hóa Lộc: Vừa thăng tiến vừa phát tài","Phan An + Tướng Tinh: Thăng tiến đến vị trí lãnh đạo"]
+  },
+  {
+    name:"Tuế Dịch", zh:"歲驛", loai:"Vòng Tướng Tinh", tinh:"Trung tính",
+    desc:"Sao di chuyển trong năm, thay đổi môi trường. Năm có Tuế Dịch thường có sự thay đổi về nơi ở, công việc, hoặc môi trường sống.",
+    cungs:[
+      {name:"Mệnh",     d:"Năm thay đổi nơi ở hoặc môi trường"},
+      {name:"Thiên di",  d:"Di chuyển nhiều, thay đổi chỗ ở"},
+      {name:"Quan lộc", d:"Thay đổi công việc, chuyển ngành"},
+      {name:"Phu thê",  d:"Môi trường tình cảm thay đổi"},
+    ],
+    tohop:["Tuế Dịch + Thiên Mã: Di chuyển cực nhiều trong năm","Tuế Dịch + Hóa Lộc: Thay đổi mang lại may mắn"]
+  },
+  {
+    name:"Tức Thần", zh:"息神", loai:"Vòng Tướng Tinh", tinh:"Trung tính",
+    desc:"Sao nghỉ ngơi, dưỡng sức, tạm dừng. Người có Tức Thần cần có thời gian nghỉ ngơi, tái tạo năng lượng. Giai đoạn này không nên cố gắng quá mức.",
+    cungs:[
+      {name:"Mệnh",     d:"Cần nghỉ ngơi, dưỡng sức, không nên ép"},
+      {name:"Tật ách",  d:"Bệnh cần được nghỉ ngơi để hồi phục"},
+      {name:"Quan lộc", d:"Sự nghiệp tạm dừng, chờ thời cơ"},
+      {name:"Tài bạch", d:"Tài lộc tạm thời ổn định, không tăng"},
+    ],
+    tohop:["Tức Thần + Dưỡng: Nghỉ ngơi hoàn toàn, phục hồi tốt","Tức Thần + Hóa Kỵ: Tạm dừng vì trở ngại, bất đắc dĩ"]
+  },
+  {
+    name:"Tai Sát", zh:"災煞", loai:"Vòng Tướng Tinh", tinh:"Hung",
+    desc:"Sao tai họa, sát khí, nguy hiểm. Người có Tai Sát thường gặp các tai họa bất ngờ về thể chất, nguy hiểm tính mạng.",
+    cungs:[
+      {name:"Mệnh",     d:"Hay gặp tai họa, nguy hiểm bất ngờ"},
+      {name:"Tật ách",  d:"Tai nạn nghiêm trọng, nguy hiểm sức khỏe"},
+      {name:"Thiên di",  d:"Đi xa gặp nguy hiểm, tai họa"},
+      {name:"Quan lộc", d:"Tai họa trong công việc"},
+    ],
+    tohop:["Tai Sát + Kiếp Sát: Song sát hung, tai họa chồng chất","Tai Sát + Hóa Kỵ: Tai họa cực kỳ nghiêm trọng"]
+  },
+  {
+    name:"Thiên Sát", zh:"天煞", loai:"Vòng Tướng Tinh", tinh:"Hung",
+    desc:"Sao sát trời, tai họa từ thiên nhiên, bất khả kháng. Thiên Sát gây ra những tai họa không thể tránh khỏi — thiên tai, vận trời, số phận.",
+    cungs:[
+      {name:"Mệnh",     d:"Gặp tai họa bất khả kháng, số trời"},
+      {name:"Tài bạch", d:"Mất tài sản do thiên tai, bất khả kháng"},
+      {name:"Điền trạch",d:"Nhà bị thiên tai phá hoại"},
+      {name:"Tật ách",  d:"Bệnh nan y, khó chữa"},
+    ],
+    tohop:["Thiên Sát + Địa Sát: Trời đất cùng sát, rất hung","Thiên Sát + Hóa Kỵ: Số phận khắc nghiệt, khó thay đổi"]
+  },
+  {
+    name:"Chỉ Bối", zh:"指背", loai:"Vòng Tướng Tinh", tinh:"Hung",
+    desc:"Sao bị chỉ trỏ sau lưng, thị phi, bị nói xấu. Người có Chỉ Bối hay bị người khác nói xấu sau lưng, thị phi, vu khống.",
+    cungs:[
+      {name:"Mệnh",     d:"Hay bị nói xấu sau lưng, thị phi nhiều"},
+      {name:"Quan lộc", d:"Bị đồng nghiệp nói xấu, cạnh tranh không lành mạnh"},
+      {name:"Huynh đệ", d:"Bị người thân nói xấu, phản bội"},
+      {name:"Thiên di",  d:"Danh tiếng xấu ở nơi xa"},
+    ],
+    tohop:["Chỉ Bối + Cự Môn: Thị phi miệng lưỡi cực mạnh","Chỉ Bối + Hóa Kỵ: Bị vu oan, tổn hại danh dự nặng"]
+  },
+  {
+    name:"Hàm Trì", zh:"咸池", loai:"Vòng Tướng Tinh", tinh:"Trung tính",
+    desc:"Sao đào hoa trong nước, tình duyên ẩn, cám dỗ. Người có Hàm Trì dễ bị cám dỗ tình ái, có những mối quan hệ ẩn giấu.",
+    cungs:[
+      {name:"Mệnh",     d:"Dễ bị cám dỗ tình ái, đào hoa ngầm"},
+      {name:"Phu thê",  d:"Hôn nhân dễ có người thứ ba"},
+      {name:"Phúc đức", d:"Hay tìm kiếm hưởng lạc, khoái lạc"},
+      {name:"Thiên di",  d:"Gặp đào hoa ám ở nơi xa"},
+    ],
+    tohop:["Hàm Trì + Tham Lang: Đào hoa và ham muốn kết hợp mạnh","Hàm Trì + Thiên Diêu: Tình ái ẩn giấu rất phức tạp"]
+  },
+  {
+    name:"Nguyệt Sát", zh:"月煞", loai:"Vòng Tướng Tinh", tinh:"Hung",
+    desc:"Sao sát mặt trăng, ảnh hưởng đến phụ nữ và gia đình. Người có Nguyệt Sát thường gặp rắc rối liên quan đến phụ nữ, mẹ, vợ hoặc các vấn đề gia đình.",
+    cungs:[
+      {name:"Mệnh",     d:"Hay gặp rắc rối từ phụ nữ hoặc gia đình"},
+      {name:"Phụ mẫu",  d:"Mẹ hay ốm đau hoặc gặp tai họa"},
+      {name:"Phu thê",  d:"Vợ/chồng hay gặp bệnh hoặc tai họa"},
+      {name:"Huynh đệ", d:"Chị em gặp rắc rối, cần giúp đỡ"},
+    ],
+    tohop:["Nguyệt Sát + Thái Âm: Ảnh hưởng phụ nữ rất nặng","Nguyệt Sát + Hóa Kỵ: Tai họa từ phụ nữ hoặc gia đình"]
+  },
+  {
+    name:"Vong Thần", zh:"亡神", loai:"Vòng Tướng Tinh", tinh:"Hung",
+    desc:"Sao mất mát, thất tán, biến mất. Người có Vong Thần thường gặp những mất mát không rõ nguyên do — tài sản, người thân, hoặc cơ hội biến mất.",
+    cungs:[
+      {name:"Mệnh",     d:"Hay mất mát không rõ nguyên do"},
+      {name:"Tài bạch", d:"Tiền bạc hay biến mất, mất không rõ lý do"},
+      {name:"Huynh đệ", d:"Anh em bạn bè ly tán, khó duy trì"},
+      {name:"Quan lộc", d:"Cơ hội hay biến mất trước tầm tay"},
+    ],
+    tohop:["Vong Thần + Địa Kiếp: Mất mát từ ngoài vào và từ trong ra","Vong Thần + Hóa Kỵ: Mất mát toàn diện, khó bù đắp"]
+  },
+];
+
+// ═══════════════════════════════════════════════════════
+// LOGIC
+// ═══════════════════════════════════════════════════════
+const loaiOptions = [...new Set(STARS.map(s => s.loai))];
+const tinhOptions = ["Cát", "Trung tính", "Hung"];
+let filterLoai = "Tất cả", filterTinh = "Tất cả";
+
+function badgeStyle(tinh) {
+  const map = {
+    "Cát":       "background:var(--teal-bg);color:var(--teal-text)",
+    "Hung":      "background:var(--red-bg);color:var(--red-text)",
+    "Trung tính":"background:var(--amber-bg);color:var(--amber-text)"
+  };
+  return map[tinh] || "";
+}
+
+function buildFilters() {
+  const loaiEl = document.getElementById("filter-loai");
+  const tinhEl = document.getElementById("filter-tinh");
+
+  loaiEl.innerHTML = `<span class="chip active" data-val="Tất cả" onclick="setLoai(this)">Tất cả</span>`
+    + loaiOptions.map(l => `<span class="chip" data-val="${l}" onclick="setLoai(this)">${l}</span>`).join("");
+
+  tinhEl.innerHTML = `<span class="chip active" data-val="Tất cả" onclick="setTinh(this)">Tất cả</span>`
+    + tinhOptions.map(t => `<span class="chip" data-val="${t}" onclick="setTinh(this)">${t}</span>`).join("");
+}
+
+function setLoai(el) {
+  document.querySelectorAll("#filter-loai .chip").forEach(c => c.classList.remove("active"));
+  el.classList.add("active");
+  filterLoai = el.dataset.val;
+  render();
+}
+
+function setTinh(el) {
+  document.querySelectorAll("#filter-tinh .chip").forEach(c => c.classList.remove("active"));
+  el.classList.add("active");
+  filterTinh = el.dataset.val;
+  render();
+}
+
+function render() {
+  const q = document.getElementById("q").value.toLowerCase().trim();
+  const filtered = STARS.filter(s => {
+    if (filterLoai !== "Tất cả" && s.loai !== filterLoai) return false;
+    if (filterTinh !== "Tất cả" && s.tinh !== filterTinh) return false;
+    if (q && !s.name.toLowerCase().includes(q) && !s.zh.includes(q) && !s.desc.toLowerCase().includes(q) && !s.tinh.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  document.getElementById("count").textContent = `${filtered.length} / ${STARS.length} sao`;
+
+  const grid = document.getElementById("grid");
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty">Không tìm thấy sao phù hợp 🔭<br><small>Thử tìm bằng tên Hán tự hoặc từ khóa khác</small></div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(s => {
+    const idx = STARS.indexOf(s);
+    const desc = s.desc.length > 100 ? s.desc.slice(0, 100) + "…" : s.desc;
+    return `<div class="card" onclick="openModal(${idx})" role="button" tabindex="0">
+      <div class="card-head">
+        <div class="star-name">${s.name}<span class="star-zh">${s.zh}</span></div>
+        <span class="badge" style="${badgeStyle(s.tinh)}">${s.tinh}</span>
+      </div>
+      <div class="cat">${s.loai}</div>
+      <div class="card-desc">${desc}</div>
+    </div>`;
+  }).join("");
+}
+
+function openModal(idx) {
+  const s = STARS[idx];
+  const cungHtml = s.cungs.map(c =>
+    `<div class="cung-item"><div class="cung-name">${c.name}</div><div class="cung-desc">${c.d}</div></div>`
+  ).join("");
+  const tohopHtml = s.tohop.map(t => `<span class="tohop-tag">${t}</span>`).join("");
+
+  document.getElementById("modal").innerHTML = `
+    <div class="modal-head">
+      <div>
+        <div class="modal-title">${s.name}<span class="modal-zh">${s.zh}</span></div>
+        <div class="modal-sub">
+          <span class="badge" style="${badgeStyle(s.tinh)}">${s.tinh}</span>
+          <span class="badge-cat-tag">${s.loai}</span>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeModal()" aria-label="Đóng">✕</button>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Ý nghĩa cơ bản</div>
+      <div class="section-val">${s.desc}</div>
+    </div>
+
+    <hr>
+
+    <div class="section">
+      <div class="section-label">Ảnh hưởng theo cung</div>
+      <div class="cung-grid">${cungHtml}</div>
+    </div>
+
+    <hr>
+
+    <div class="section">
+      <div class="section-label">Tổ hợp sao tiêu biểu</div>
+      <div class="tohop-list">${tohopHtml}</div>
+    </div>
+  `;
+
+  document.getElementById("overlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function closeModal() {
+  document.getElementById("overlay").classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById("overlay")) closeModal();
+}
+
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+document.getElementById("q").addEventListener("input", render);
+
+// Keyboard support for cards
+document.getElementById("grid").addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.classList.contains("card")) e.target.click();
+});
+
+buildFilters();
+render();
+</script>
+</body>
+</html>
